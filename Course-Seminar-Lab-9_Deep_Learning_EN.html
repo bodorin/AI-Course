@@ -1,0 +1,814 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artificial Intelligence · Lecture 9 — Deep Learning: from Dense Networks to Convolutions</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>:root{--bg:#0b0f1a;--bg2:#111827;--card:#151d2e;--card2:#1b2540;--ink:#e6ebf5;--mut:#9aa7c0;--line:#2a3654;
+--a:#7c5cff;--b:#22d3ee;--c:#f472b6;--d:#facc15;--e:#34d399;--f:#fb923c;--r:14px;
+--grad:linear-gradient(120deg,#7c5cff,#22d3ee 55%,#34d399);--mono:'JetBrains Mono','Fira Code',Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1d1b4a 0,transparent 60%),radial-gradient(900px 500px at -10% 20%,#0e3a44 0,transparent 55%),var(--bg);color:var(--ink);font:16px/1.65 Inter,'Segoe UI',system-ui,-apple-system,sans-serif}
+a{color:var(--b)}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--grad);z-index:100;width:0}
+header.hero{position:relative;overflow:hidden;padding:72px 6vw 54px;border-bottom:1px solid var(--line)}
+header.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero .inner{position:relative;max-width:1100px;margin:auto}
+.kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--b);font-weight:700}
+h1{font-size:clamp(32px,5vw,58px);line-height:1.08;margin:.25em 0 .3em;font-weight:800}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:#c9d3e8;max-width:820px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pill{border:1px solid var(--line);background:#ffffff08;padding:4px 12px;border-radius:99px;font-size:13px;color:var(--mut)}
+nav.tabs{position:sticky;top:0;z-index:50;background:#0b0f1acc;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 4vw;overflow-x:auto}
+nav.tabs button{background:none;border:0;color:var(--mut);font:600 15px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:.25s}
+nav.tabs button:hover{color:var(--ink);background:#ffffff0a}
+nav.tabs button.on{color:#fff;background:linear-gradient(120deg,#7c5cff55,#22d3ee33);box-shadow:inset 0 0 0 1px #7c5cff88}
+main{max-width:1120px;margin:auto;padding:24px 4vw 120px}
+section.page{display:none;animation:fade .5s ease}section.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h2{font-size:30px;margin:56px 0 10px;line-height:1.2}h2 .n{font:700 14px var(--mono);color:var(--a);display:block;letter-spacing:.1em}
+h3{font-size:21px;margin:34px 0 8px;color:#fff}
+.card{background:linear-gradient(180deg,var(--card),#121a2b);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin:18px 0;box-shadow:0 10px 30px #0006}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.callout{border-left:4px solid var(--a);background:#7c5cff14;padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+.callout.tip{border-color:var(--e);background:#34d39914}.callout.warn{border-color:var(--f);background:#fb923c14}.callout.key{border-color:var(--d);background:#facc1512}
+.callout b:first-child{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+.widget{background:#0d1424;border:1px solid #33416a;border-radius:var(--r);padding:18px;margin:20px 0;position:relative}
+.widget .wt{font:700 12px var(--mono);letter-spacing:.12em;color:var(--b);text-transform:uppercase;margin-bottom:10px}
+.widget .wt:before{content:'● ';color:var(--e);animation:blink 1.6s infinite}@keyframes blink{50%{opacity:.25}}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:8px 0}
+.ctrl label{font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--a);width:150px}
+select,input[type=number],input[type=text]{background:#0b1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:14px Inter,system-ui}
+input[type=number]{width:80px}
+button.btn{background:var(--grad);color:#06121a;border:0;border-radius:10px;padding:8px 16px;font:700 14px Inter,system-ui;cursor:pointer;transition:transform .15s,box-shadow .2s}
+button.btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #22d3ee44}
+button.ghost{background:#ffffff0d;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font:600 14px Inter,system-ui;cursor:pointer}
+button.ghost:hover{border-color:var(--b)}
+.big{font:800 34px var(--mono);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--mono)}.mut{color:var(--mut)}.small{font-size:14px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}table.t th{color:var(--b);font-weight:700}
+table.t tr:hover td{background:#ffffff06}
+pre.py{background:#070b14;border:1px solid #26314f;border-radius:12px;padding:16px 16px 14px;overflow:auto;font:13.5px/1.55 var(--mono);position:relative;color:#d7def0;margin:12px 0}
+pre.py .copy{position:absolute;top:8px;right:8px;background:#ffffff12;color:var(--mut);border:1px solid var(--line);border-radius:7px;font:600 12px Inter;padding:3px 9px;cursor:pointer}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#637394;font-style:italic}.nu{color:#f78c6c}.f{color:#82aaff}
+details.sol{background:#0f1a2b;border:1px dashed #3a4c78;border-radius:10px;padding:8px 14px;margin:12px 0}
+details.sol summary{cursor:pointer;font-weight:700;color:var(--d)}
+.kg-wrap{position:relative;height:620px;background:radial-gradient(circle at 50% 40%,#16204a,#0a0f1d 70%);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kg-wrap svg{width:100%;height:100%}
+.kg-info{position:absolute;right:14px;top:14px;width:300px;max-width:45%;background:#0b1220ee;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;backdrop-filter:blur(6px)}
+.kg-info h4{margin:0 0 6px;font-size:17px}
+.kg-leg{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut)}
+.kg-leg span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--cc)}
+.node circle{stroke:#fff3;stroke-width:1.5;cursor:pointer;transition:r .2s}
+.node text{fill:#dfe6f5;font:600 11.5px Inter,system-ui;pointer-events:none;paint-order:stroke;stroke:#0a0f1d;stroke-width:3px}
+.edge{stroke:#5a6a96;stroke-opacity:.45}.edge.hi{stroke:#22d3ee;stroke-opacity:1;stroke-width:2.2}
+.node.dim{opacity:.22}.edge.dim{stroke-opacity:.08}
+.quiz .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.quiz .opt{display:block;width:100%;text-align:left;margin:6px 0;background:#0d1424;border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:9px;cursor:pointer;font:15px Inter,system-ui}
+.quiz .opt:hover{border-color:var(--a)}.quiz .opt.ok{border-color:var(--e);background:#34d39922}.quiz .opt.no{border-color:#f87171;background:#f8717122}
+.quiz .ex{font-size:14px;color:#c9d3e8;margin-top:6px;display:none}.quiz .score{font:800 22px var(--mono)}
+.reveal{opacity:0;transform:translateY(18px);transition:.7s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+.steps{counter-reset:st;display:grid;gap:10px}.steps>div{counter-increment:st;position:relative;padding:12px 14px 12px 54px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.steps>div:before{content:counter(st);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#06121a;font:800 14px var(--mono);display:grid;place-items:center}
+canvas.px{image-rendering:pixelated;border-radius:8px;border:1px solid var(--line);background:#000}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.toc a{font-size:13px;text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:99px;color:var(--mut)}.toc a:hover{color:#fff;border-color:var(--b)}
+.badge{display:inline-block;font:700 11px var(--mono);padding:2px 8px;border-radius:6px;background:#7c5cff33;color:#cbbdff;margin-right:6px}
+.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px}
+.mat{display:inline-grid;gap:2px;font:12px var(--mono)}.mat div{width:30px;height:30px;display:grid;place-items:center;border-radius:4px;background:#1c2742;transition:background .25s}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow .box{padding:8px 12px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:14px}.flow .ar{color:var(--b)}
+a.acr{color:inherit;text-decoration:underline dotted #22d3ee;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:help;border-radius:3px;transition:background .2s}
+a.acr:hover{background:#22d3ee22;color:#fff}
+pre.py a.acr{text-decoration-color:#22d3ee99}
+.katex a{color:inherit;text-decoration:underline dotted #22d3ee}
+a.acr-svg tspan{text-decoration:underline;cursor:pointer}a.acr-svg:hover tspan{fill:#22d3ee}
+.node text a.acr-svg{pointer-events:auto}
+#acronyms .letters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#acronyms .letters a{font:700 13px var(--mono);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--mut)}#acronyms .letters a:hover{color:#fff;border-color:var(--b)}
+#acronyms td.acr-term{font:800 16px var(--mono);color:#fff;white-space:nowrap}
+#acronyms tr.flash td{animation:flash 2.2s ease}@keyframes flash{0%,40%{background:#facc1533}100%{background:transparent}}
+#acrBack{position:fixed;bottom:22px;right:22px;z-index:60;background:#111827ee;box-shadow:0 8px 24px #0008}
+</style></head><body><div id="progress"></div>
+<header class="hero"><canvas></canvas><div class="inner">
+<div class="kicker">Artificial Intelligence · Lecture 9 · Course · Seminar · Lab</div>
+<h1>From <span class="gt">Dense Walls</span> to <span class="gt">Deep Convolutions</span></h1>
+<p class="lead">Why fully-connected networks collapse on images, what “deep” really buys you, and how three simple assumptions — <b>locality</b>, <b>weight sharing</b> and <b>equivariance</b> — give birth to the convolutional layer. Built to be played with: drag, draw, slide, break things.</p>
+<div class="pills"><span class="pill">⏱ ~2 h course</span><span class="pill">∑ 2 h seminar</span><span class="pill">🐍 2 h lab (Google Colab)</span><span class="pill">🧠 12 interactive widgets</span><span class="pill">🎯 self-test</span></div>
+</div></header>
+<nav class="tabs"><button data-t="map">🗺 Map &amp; Method</button><button data-t="course">📘 Course</button><button data-t="seminar">∑ Seminar</button><button data-t="lab">🐍 Lab</button><button data-t="test">🎯 Self-test</button><button data-t="acronyms">🔤 Acronyms</button></nav>
+<main>
+
+<!-- ================= MAP ================= -->
+<section class="page" id="map">
+<h2><span class="n">00 · KNOWLEDGE GRAPH</span>How the ideas depend on each other</h2>
+<p>Every node is a concept; an arrow <span class="mono">A → B</span> means “you need A to really understand B”. Hover to highlight a neighbourhood, drag nodes around, click for a summary and a jump into the lesson. Colours tell you <i>which kind of thinking</i> the node demands.</p>
+<div class="kg-wrap"><svg id="kg1"></svg><div class="kg-info" id="kg1-info"></div>
+<div class="kg-leg"><span style="--cc:#94a3b8">prerequisite</span><span style="--cc:#7c5cff">core concept</span><span style="--cc:#facc15">mathematics</span><span style="--cc:#22d3ee">computer science</span><span style="--cc:#34d399">hands-on lab</span></div></div>
+
+<h2><span class="n">01 · TEACHING METHOD</span>The best way to learn this: example → intuition → math → code</h2>
+<div class="grid3">
+<div class="card"><span class="badge">1 · FEEL IT</span><h3 style="margin-top:6px">Start from a failure</h3><p class="small">We don't define convolution first. We first watch a dense network <b>explode</b> to 10 billion parameters on one photo. The convolution then arrives as the <i>cure</i>, not as a formula.</p></div>
+<div class="card"><span class="badge">2 · SEE IT</span><h3 style="margin-top:6px">Animate the mechanism</h3><p class="small">A sliding window, a pooling window, a growing receptive field: each idea gets a widget where you control every hyperparameter and see the tensor shapes change live.</p></div>
+<div class="card"><span class="badge">3 · PROVE &amp; BUILD IT</span><h3 style="margin-top:6px">Math, then code</h3><p class="small">The seminar writes convolution as a <b>sparse, weight-tied matrix</b> and derives its gradients. The lab implements everything from scratch in NumPy, then verifies it against PyTorch on MNIST.</p></div>
+</div>
+<div class="card"><h3 style="margin-top:0">Learning outcomes</h3>
+<ol class="small"><li>Explain quantitatively why fully-connected layers do not scale to images (parameters, memory, sample complexity).</li>
+<li>Define deep learning as <i>hierarchical representation learning</i> and give a concrete example where depth is exponentially more efficient than width.</li>
+<li>Derive the convolutional layer from three priors: local connectivity, parameter sharing, translation equivariance.</li>
+<li>Compute output shapes, parameter counts, FLOPs and receptive fields for any stack of conv / pooling / dense layers.</li>
+<li>Write convolution as a matrix product, derive backpropagation through convolution and max-pooling.</li>
+<li>Implement, train and inspect a CNN in PyTorch on Google Colab, and run a controlled experiment showing <i>why</i> it beats an MLP.</li>
+<li>Organise a machine-learning project as an iterative loop driven by error analysis (bias vs variance).</li></ol></div>
+<div class="callout tip"><b>How to use this page</b>Course → Seminar → Lab is the recommended path. Each lab exercise is tagged with the course section it verifies. The <b>“Download notebook”</b> button in the Lab tab builds a ready-to-run <span class="mono">.ipynb</span> for Google Colab.</div>
+</section>
+
+<!-- ================= COURSE ================= -->
+<section class="page" id="course">
+<div class="toc"><a href="#c1">1 Dense wall</a><a href="#c2">2 What is deep</a><a href="#c3">3 Three priors</a><a href="#c4">4 Conv layer</a><a href="#c5">5 Shapes</a><a href="#c6">6 Channels</a><a href="#c7">7 Pooling</a><a href="#c8">8 Receptive field</a><a href="#c9">9 Playground</a><a href="#c10">10 Counting params</a><a href="#c11">11 Architecture</a><a href="#c12">12 ML projects</a></div>
+
+<h2 id="c1"><span class="n">COURSE · 1</span>The dense wall: why MLPs choke on images</h2>
+<p>A fully-connected (dense) layer connects <b>every</b> input value to <b>every</b> neuron. For an input vector \(x\in\mathbb R^{d}\) and \(m\) neurons, the layer \(h=\sigma(Wx+b)\) has \(W\in\mathbb R^{m\times d}\), i.e. \(m\,d+m\) parameters. An image is not a short vector: a \(32\times32\) colour image already has \(d=3072\) numbers; a 12-megapixel phone photo has \(d\approx 3.6\cdot10^{7}\).</p>
+<div class="widget" id="w-dense"><div class="wt">Parameter-explosion calculator</div>
+<div class="ctrl"><label>Height <input type="number" id="dH" value="32"></label><label>Width <input type="number" id="dW" value="32"></label><label>Channels <input type="number" id="dC" value="3"></label><label>Hidden neurons <input type="number" id="dh" value="1000"></label><label>Classes <input type="number" id="dk" value="10"></label></div>
+<div class="ctrl"><button class="ghost" onclick="dset(32,32,3)">CIFAR-10 32×32×3</button><button class="ghost" onclick="dset(224,224,3)">ImageNet 224×224×3</button><button class="ghost" onclick="dset(1400,2500,3)">Photo 1400×2500×3</button></div>
+<div class="grid2"><div><div class="mut small">Dense net (1 hidden layer) parameters</div><div class="big" id="dP">–</div><div class="small mut" id="dM"></div></div>
+<div><div class="mut small">A conv layer with 64 filters 3×3 on the same image</div><div class="big" id="dCv">–</div><div class="small mut">independent of image size! (shared weights)</div></div></div>
+<canvas id="dBar" width="900" height="90" style="width:100%;margin-top:10px"></canvas></div>
+<div class="callout warn"><b>Three problems, not one</b>
+<b style="display:inline;text-transform:none;letter-spacing:0">Memory/compute:</b> 10.5 billion float32 weights = 42 GB just to store one layer. <b style="display:inline;text-transform:none;letter-spacing:0">Statistics:</b> a model with \(P\) free parameters typically needs a number of examples that grows with \(P\); billions of parameters with thousands of images guarantees overfitting. <b style="display:inline;text-transform:none;letter-spacing:0">Structure:</b> the dense layer ignores the <i>geometry</i> of images: shuffle all pixels with a fixed permutation and an MLP learns exactly as well — it never knew which pixels were neighbours (we prove this experimentally in the Lab).</div>
+<p>So the question is: <b>which assumptions about images can we bake into the architecture</b> so that it needs far fewer parameters, yet loses nothing essential? That is the story of this lecture.</p>
+
+<h2 id="c2"><span class="n">COURSE · 2</span>What “deep learning” really means</h2>
+<p><b>Deep learning</b> is an approach to AI in which the system <i>learns the features itself</i>, as a <b>hierarchy of representations</b>: each layer re-describes the output of the previous layer at a higher level of abstraction. Classical pipelines used hand-engineered features (SIFT, HOG, MFCC…) plus a shallow classifier; feature extraction was the slow, expert-heavy part of every project. Deep networks learn the extractor and the classifier <b>jointly, end-to-end</b>, by gradient descent (SGD, Adam).</p>
+<div class="flow" style="margin:14px 0"><div class="box">pixels</div><span class="ar">➜</span><div class="box">edges &amp; colour blobs</div><span class="ar">➜</span><div class="box">corners, textures</div><span class="ar">➜</span><div class="box">motifs, parts (eye, wheel)</div><span class="ar">➜</span><div class="box">objects (face, car)</div><span class="ar">➜</span><div class="box">class scores</div></div>
+<p>Two hypotheses justify the approach:</p>
+<ul><li><b>Distributed representations.</b> A concept is encoded by a <i>pattern</i> across many units, and each unit takes part in many concepts. With \(n\) binary features you can distinguish \(2^n\) configurations — exponentially more than \(n\) “one-concept-per-neuron” detectors.</li>
+<li><b>Compositionality.</b> Real-world data are generated by factors that compose hierarchically (strokes → letters → words). A layered model mirrors that generative structure.</li></ul>
+<h3>Depth is exponentially efficient — a concrete example</h3>
+<p>Take the “tent” map \(g(x)=2\min(x,1-x)\) on \([0,1]\); one tent needs just 2 ReLUs: \(g(x)=2\,\href{#acr-ReLU}{\mathrm{ReLU}}(x)-4\,\href{#acr-ReLU}{\mathrm{ReLU}}(x-\tfrac12)\). Composing it \(k\) times, \(g^{(k)}=g\circ\dots\circ g\), gives a sawtooth with \(2^{k}\) linear pieces using only \(2k\) neurons in \(k\) layers. A network with a <b>single</b> hidden ReLU layer produces at most \(m+1\) pieces with \(m\) neurons, so it needs about \(2^{k}\) neurons to do the same thing. Slide the depth and watch:</p>
+<div class="widget"><div class="wt">Depth vs width: the sawtooth</div>
+<div class="ctrl"><label>Depth k <input type="range" id="sk" min="1" max="7" value="3"></label><span class="mono" id="skT"></span></div>
+<canvas id="saw" width="900" height="230" style="width:100%"></canvas></div>
+<div class="callout key"><b>Take-away</b>Depth lets a network <i>re-use</i> computations: each layer folds the space produced by the layer below. Functions that are compact with \(k\) layers may require exponentially many units with \(k-1\) layers. Fewer parameters for the same function ⇒ better generalisation from the same amount of data.</div>
+
+<h2 id="c3"><span class="n">COURSE · 3</span>Three priors that turn a dense layer into a convolution</h2>
+<p>Look at 1-D signals first: 8 inputs, 8 outputs. Each line is a weight; lines of the <i>same colour</i> share the <i>same value</i>. Switch between the modes and watch the parameter count collapse.</p>
+<div class="widget"><div class="wt">Dense → local → shared</div>
+<div class="ctrl"><button class="ghost" onclick="prior(0)">① Dense</button><button class="ghost" onclick="prior(1)">② Local connectivity (k=3)</button><button class="ghost" onclick="prior(2)">③ + Weight sharing = convolution</button><span class="big" id="prT" style="font-size:24px"></span></div>
+<svg id="prSvg" viewBox="0 0 900 230" style="width:100%"></svg><p class="small mut" id="prD"></p></div>
+<div class="grid3">
+<div class="card"><span class="badge">PRIOR 1</span><h3 style="margin-top:6px">Locality / sparse interactions</h3><p class="small">Pixels that matter for a local pattern are <b>close together</b>. Each neuron looks only at a small window — its <b>receptive field</b> (the filter size, e.g. 3×3). Parameters per neuron: \(k^2C\) instead of \(HWC\).</p></div>
+<div class="card"><span class="badge">PRIOR 2</span><h3 style="margin-top:6px">Stationarity / weight sharing</h3><p class="small">If detecting a vertical edge is useful at position \((x_1,y_1)\), it is useful at \((x_2,y_2)\) too. So <b>all positions use the same weights</b>: one small filter slides over the whole image.</p></div>
+<div class="card"><span class="badge">PRIOR 3</span><h3 style="margin-top:6px">Translation equivariance</h3><p class="small">A consequence of sharing: shift the input, and the feature map shifts by the same amount: \(f(T_\delta x)=T_\delta f(x)\). The detector does not care <i>where</i> the cat is. Pooling then adds (approximate) <i>invariance</i>.</p></div></div>
+<p>These priors are inspired by the visual cortex (Hubel &amp; Wiesel's simple cells respond to oriented edges in small regions of the visual field) — but their real justification is statistical: they are <b>true for natural images</b>, so building them in removes useless freedom without removing useful freedom.</p>
+
+<h2 id="c4"><span class="n">COURSE · 4</span>The convolutional layer, step by step</h2>
+<p>A filter (kernel) \(K\) of size \(k\times k\) slides over the input. At every position it computes a <b>dot product</b> between its weights and the patch under it, adds a bias, and writes one number into the output. The full output of one filter is a <b>feature map</b>: a picture of <i>where</i> the pattern was found.</p>
+$$S(i,j)=b+\sum_{u=0}^{k-1}\sum_{v=0}^{k-1} I(i\,s+u,\;j\,s+v)\;K(u,v)$$
+<p class="small mut">(Deep-learning libraries implement exactly this formula — strictly speaking it is <b>cross-correlation</b>; true convolution flips the kernel. Since the kernel is learned, the flip is irrelevant: the network simply learns the flipped kernel. The seminar and Lecture 10 make this precise.)</p>
+<div class="widget" id="w-conv"><div class="wt">Sliding-window animator</div>
+<div class="ctrl"><label>Input <select id="cvIn"><option value="edge">vertical edge</option><option value="cross">cross</option><option value="diag">diagonal</option><option value="rand">random</option></select></label>
+<label>Kernel <select id="cvK"><option value="sobx">vertical-edge (Sobel-x)</option><option value="soby">horizontal-edge (Sobel-y)</option><option value="blur">box blur /9</option><option value="sharp">sharpen</option><option value="lap">Laplacian</option></select></label>
+<label>Stride <select id="cvS"><option>1</option><option>2</option></select></label><label>Padding <select id="cvP"><option value="0">valid (p=0)</option><option value="1">same (p=1)</option></select></label>
+<button class="btn" id="cvPlay">▶ Play</button><button class="ghost" id="cvStep">Step</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+<div><div class="small mut">Input (+padding)</div><canvas id="cvA" width="324" height="324" class="px"></canvas></div>
+<div><div class="small mut">Kernel</div><canvas id="cvB" width="132" height="132" class="px"></canvas></div>
+<div><div class="small mut">Feature map <span class="mono" id="cvShape"></span></div><canvas id="cvC" width="324" height="324" class="px"></canvas></div></div>
+<div class="mono small" id="cvEq" style="margin-top:10px;color:#c9d3e8;min-height:44px"></div></div>
+
+<h2 id="c5"><span class="n">COURSE · 5</span>Hyperparameters and output size</h2>
+<table class="t"><tr><th>Hyperparameter</th><th>Symbol</th><th>What it controls</th><th>Typical</th></tr>
+<tr><td>Number of filters</td><td>\(C_{out}\)</td><td>number of feature maps (output depth)</td><td>32, 64, 128…</td></tr>
+<tr><td>Kernel size</td><td>\(k\)</td><td>receptive field of one layer</td><td>3 (sometimes 1, 5, 7)</td></tr>
+<tr><td>Stride</td><td>\(s\)</td><td>step of the window; \(s=2\) halves height and width</td><td>1 or 2</td></tr>
+<tr><td>Zero-padding</td><td>\(p\)</td><td><b>valid</b>: \(p=0\), output shrinks; <b>same</b>: \(p=\frac{k-1}{2}\) keeps size for \(s=1\)</td><td>same</td></tr>
+<tr><td>Dilation</td><td>\(d\)</td><td>gaps inside the kernel; effective size \(d(k-1)+1\)</td><td>1 (2, 4 in segmentation)</td></tr></table>
+$$n_{out}=\left\lfloor\frac{n_{in}+2p-d\,(k-1)-1}{s}\right\rfloor+1\qquad(d=1:\;n_{out}=\lfloor\tfrac{n_{in}+2p-k}{s}\rfloor+1)$$
+<div class="widget"><div class="wt">Output-size calculator</div><div class="ctrl"><label>n_in <input type="number" id="osN" value="28"></label><label>k <input type="number" id="osK" value="3"></label><label>p <input type="number" id="osP" value="1"></label><label>s <input type="number" id="osS" value="1"></label><label>d <input type="number" id="osD" value="1"></label><span class="big" id="osO" style="font-size:26px"></span></div><div class="small mut" id="osX"></div></div>
+
+<h2 id="c6"><span class="n">COURSE · 6</span>Channels: volumes in, volumes out</h2>
+<p>Real inputs have depth: RGB has \(C_{in}=3\); a hidden layer may have 64 channels. A filter therefore is a <b>volume</b> \(k\times k\times C_{in}\): it spans the full depth of its input and produces <b>one</b> 2-D feature map. Using \(C_{out}\) filters gives an output volume \(H'\times W'\times C_{out}\).</p>
+$$\text{params}_{conv}=\underbrace{(k\cdot k\cdot C_{in})}_{\text{weights per filter}}\cdot C_{out}+\underbrace{C_{out}}_{\text{biases}},\qquad \href{#acr-MAC}{\text{MACs}}=H'W'\cdot k^2C_{in}C_{out}$$
+<div class="callout"><b>Notice</b>The parameter count does <i>not</i> depend on the image size \(H\times W\); the compute (multiply-accumulates) does. Convolutions are parameter-cheap but compute-hungry — the opposite of dense layers.</div>
+
+<h2 id="c7"><span class="n">COURSE · 7</span>Pooling: summarise, shrink, stabilise</h2>
+<p>A pooling layer takes a rectangular window of each feature map and replaces it with one summary number — the <b>maximum</b> (max-pooling) or the <b>mean</b> (average pooling). It has <b>no parameters</b>, acts on each channel independently, and the classic setting is a 2×2 window with stride 2, which divides height and width by 2 (and the activation count by 4).</p>
+<div class="widget"><div class="wt">Pooling animator</div><div class="ctrl"><label>Mode <select id="plM"><option>max</option><option>average</option></select></label><button class="btn" id="plGo">▶ Animate</button><button class="ghost" id="plR">New random map</button></div>
+<div style="display:flex;gap:30px;flex-wrap:wrap;align-items:center"><canvas id="plA" width="288" height="288" class="px"></canvas><span class="big">➜</span><canvas id="plB" width="144" height="144" class="px"></canvas></div></div>
+<ul><li><b>Why:</b> fewer activations downstream ⇒ less compute and fewer parameters in later dense layers; each later neuron sees a <b>larger receptive field</b>.</li>
+<li><b>Local invariance:</b> if the strongest response moves by one pixel but stays inside the same 2×2 window, the max does not change. This is <i>approximate</i> invariance to <i>small</i> shifts only — a shift of one pixel across a window boundary changes the output (try it in the Playground, §9).</li>
+<li><b>Modern alternative:</b> a convolution with stride 2 also halves the resolution, but <i>learns</i> how to downsample (used in ResNets and all-convolutional nets). Global average pooling at the end replaces large dense layers.</li></ul>
+
+<h2 id="c8"><span class="n">COURSE · 8</span>Receptive field: how far can a neuron see?</h2>
+<p>One 3×3 layer sees 3×3 pixels. Stack two and a neuron of layer 2 sees 5×5 input pixels; three layers see 7×7 — with fewer parameters than one 7×7 layer (\(3\cdot 9C^2=27C^2\) vs \(49C^2\)) and three non-linearities instead of one. Pooling and stride multiply the growth. Build a stack:</p>
+<div class="widget"><div class="wt">Receptive-field builder</div><div class="ctrl"><button class="ghost" onclick="rfAdd(3,1,1)">+ conv 3×3</button><button class="ghost" onclick="rfAdd(5,1,1)">+ conv 5×5</button><button class="ghost" onclick="rfAdd(2,2,1,'pool')">+ maxpool 2/2</button><button class="ghost" onclick="rfAdd(3,2,1)">+ conv 3×3 stride 2</button><button class="ghost" onclick="rfAdd(3,1,2)">+ conv 3×3 dilation 2</button><button class="ghost" onclick="rfReset()">reset</button></div>
+<table class="t" id="rfT"></table><canvas id="rfC" width="900" height="120" style="width:100%"></canvas></div>
+<p class="small mut">Recurrence (derived in the Seminar): \(r_l=r_{l-1}+d_l(k_l-1)\,j_{l-1}\), \(j_l=j_{l-1}s_l\), with \(r_0=1,j_0=1\), where \(j\) is the cumulative stride (“jump”).</p>
+
+<h2 id="c9"><span class="n">COURSE · 9</span>Playground: a tiny CNN you can draw on</h2>
+<p><b>Draw</b> a digit in the black box. Four hand-designed filters detect vertical, horizontal and diagonal strokes; then ReLU keeps only positive evidence, and 2×2 max-pooling shrinks each map to 14×14. Use the arrows to <b>shift</b> your drawing: the feature maps shift with it (equivariance) and the pooled maps change only a little (approximate invariance).</p>
+<div class="widget"><div class="wt">Draw → Conv → ReLU → MaxPool</div>
+<div style="display:flex;gap:20px;flex-wrap:wrap"><div><canvas id="pad" width="224" height="224" class="px" style="cursor:crosshair;touch-action:none"></canvas>
+<div class="ctrl"><button class="ghost" onclick="P.clear()">clear</button><button class="ghost" onclick="P.preset(sevenDigit)">example “7”</button></div>
+<div class="ctrl"><button class="ghost" onclick="P.shift(-1,0)">←</button><button class="ghost" onclick="P.shift(1,0)">→</button><button class="ghost" onclick="P.shift(0,-1)">↑</button><button class="ghost" onclick="P.shift(0,1)">↓</button></div>
+<div class="small mut" id="pdS"></div></div>
+<div id="pdOut" style="flex:1;min-width:300px"></div></div>
+<p class="small mut">ReLU sparsity: count how many activations are exactly zero after ReLU (shown per filter). Sparse codes are cheap and easier to separate linearly.</p></div>
+
+<h2 id="c10"><span class="n">COURSE · 10</span>Counting parameters like a pro</h2>
+<p>Rules: conv \((k_hk_wC_{in}+1)C_{out}\); pooling 0; flatten 0; dense \((n_{in}+1)\,n_{out}\). Type a network (one layer per line) or load a preset. Shapes and parameters update live.</p>
+<div class="widget"><div class="wt">Network shape &amp; parameter calculator</div>
+<div class="ctrl"><button class="ghost" onclick="bset(0)">Exercise A: MNIST</button><button class="ghost" onclick="bset(1)">Exercise B: 112×112 RGB</button><button class="ghost" onclick="bset(2)">LeNet-5 style</button><button class="ghost" onclick="bset(3)">Dense on CIFAR</button></div>
+<div class="grid2"><textarea id="bTxt" spellcheck="false" style="width:100%;height:210px;background:#070b14;color:#d7def0;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px var(--mono)"></textarea>
+<div><table class="t" id="bTab"></table></div></div>
+<p class="small mut">Syntax: <span class="mono">input H W C</span> · <span class="mono">conv k filters same|valid [stride]</span> · <span class="mono">pool k [stride]</span> · <span class="mono">flatten</span> · <span class="mono">dense n</span> · <span class="mono">gap</span> (global average pooling)</p></div>
+<details class="sol"><summary>Worked solution — Exercise A (MNIST, 28×28×1)</summary>
+<p>conv 3×3, 5 filters, same: \(28\times28\times5\), params \(5(3\cdot3\cdot1)+5=50\). Pool 2: \(14\times14\times5\). Conv 3×3, 5 filters on 5 channels: \(5(3\cdot3\cdot5)+5=230\). Pool 2: \(7\times7\times5=245\). Dense to 10 classes: \((245+1)\cdot10=2460\). <b>Total = 2 740.</b></p></details>
+<details class="sol"><summary>Worked solution — Exercise B (112×112×3, 8 then 16 filters, 2 classes)</summary>
+<p>conv 3×3×3, 8 filters, same: \(112\times112\times8\), params \(8\cdot27+8=224\). Pool: \(56\times56\times8\). Conv 3×3×8, 16 filters: \(16\cdot72+16=1168\), output \(56\times56\times16\). Pool: \(28\times28\times16=12\,544\) values. Dense: \((12\,544+1)\cdot2=25\,090\). <b>Total = 26 482.</b> Note how 95% of the parameters sit in the final dense layer — the reason modern nets use global average pooling.</p></details>
+
+<h2 id="c11"><span class="n">COURSE · 11</span>A first complete CNN</h2>
+<p>A convolutional neural network is any network that uses convolution in at least one layer. The canonical pattern is <b>[conv → ReLU → (conv → ReLU) → pool] × N → flatten/GAP → dense → softmax</b>: spatial resolution goes down, the number of channels goes up, and the representation becomes more abstract.</p>
+<svg id="archSvg" viewBox="0 0 1000 250" style="width:100%"></svg>
+<div class="grid2"><div class="card"><h3 style="margin-top:0">Why ReLU here?</h3><p class="small">\(f(x)=\max(0,x)\): cheap, non-saturating for \(x&gt;0\) (healthy gradients in deep stacks) and <b>sparse</b> — typically half or more of the activations are exactly 0, so each input is described by a small set of active detectors.</p></div>
+<div class="card"><h3 style="margin-top:0">What do the layers learn?</h3><p class="small">First-layer filters trained on MNIST or natural images look like oriented edge and blob detectors (Gabor-like); deeper layers combine them into strokes, textures, parts. We will visualise our own learned filters in the Lab.</p></div></div>
+
+<h2 id="c12"><span class="n">COURSE · 12</span>Running a deep-learning project: an iterative loop</h2>
+<p>Real projects are not a straight line. You cycle through stages, and the result of each stage can send you back to an earlier one. Click a stage; press play to watch an iteration.</p>
+<div class="widget"><div class="wt">The ML project loop</div><div class="ctrl"><button class="btn" id="lfGo">▶ Run an iteration</button></div>
+<div class="grid2"><svg id="lfSvg" viewBox="0 0 460 420" style="width:100%"></svg><div id="lfInfo" class="card" style="margin:0"></div></div></div>
+<h3>Error analysis: what to do next</h3>
+<table class="t"><tr><th>Symptom</th><th>Diagnosis</th><th>Next action</th></tr>
+<tr><td>Training error high (far from human / Bayes error)</td><td>High <b>bias</b> (underfitting)</td><td>Bigger / deeper model, train longer, better optimiser, better features or architecture</td></tr>
+<tr><td>Training low, validation much higher</td><td>High <b>variance</b> (overfitting)</td><td>More data, augmentation, regularisation (weight decay, dropout), smaller model, early stopping</td></tr>
+<tr><td>Validation fine, test / production poor</td><td><b>Distribution shift</b></td><td>Collect data from the deployment distribution, re-weight, fine-tune; re-check labels</td></tr>
+<tr><td>Specific failure cases cluster</td><td>Data gaps</td><td>Targeted collection, <i>hard-negative mining</i>, re-labelling</td></tr></table>
+<div class="callout tip"><b>Pro tips</b>(1) Always start with the simplest baseline and make sure you can <b>overfit a tiny batch</b> (if you cannot drive training loss to ~0 on 32 examples, there is a bug). (2) Fix the evaluation metric and the train/val/test split <i>before</i> tuning. (3) Reproduce a published state-of-the-art model on your data as a second baseline. (4) Write tests for the data pipeline and for inference. (5) Plan for retraining: deployed models go stale as the world drifts.</div>
+</section>
+
+<!-- ================= SEMINAR ================= -->
+<section class="page" id="seminar">
+<div class="toc"><a href="#s1">1 Definitions</a><a href="#s2">2 Properties</a><a href="#s3">3 Matrix view</a><a href="#s4">4 Shapes &amp; costs</a><a href="#s5">5 Receptive field</a><a href="#s6">6 Backprop</a><a href="#s7">7 Depth theorem</a><a href="#s8">8 Algorithms</a><a href="#s9">9 Exercises</a></div>
+<h2 id="s1"><span class="n">SEMINAR · 1</span>Discrete convolution and cross-correlation</h2>
+<p>For sequences \(x,w:\mathbb Z\to\mathbb R\) (zero outside a finite support):</p>
+$$ (x*w)[n]=\sum_{m}x[m]\,w[n-m]\qquad\text{(convolution)}\qquad\qquad (x\star w)[n]=\sum_m x[n+m]\,w[m]\qquad\text{(cross-correlation)}$$
+<p>They differ only by a flip of the kernel: \(x\star w=x*\tilde w\) with \(\tilde w[m]=w[-m]\). In 2-D, for image \(I\) and kernel \(K\):</p>
+$$ S(i,j)=(I*K)(i,j)=\sum_m\sum_n I(i-m,j-n)K(m,n),\qquad (I\star K)(i,j)=\sum_m\sum_n I(i+m,j+n)K(m,n).$$
+<p>A CNN layer with \(C_{in}\) input and \(C_{out}\) output channels computes</p>
+$$ Y_{o}(i,j)=b_o+\sum_{c=1}^{C_{in}}\sum_{u,v}X_c(s\,i+u,\;s\,j+v)\,W_{o,c}(u,v),\qquad o=1..C_{out}.$$
+
+<h2 id="s2"><span class="n">SEMINAR · 2</span>Properties you should be able to prove</h2>
+<div class="grid2">
+<div class="card"><b>Linearity.</b> \(x*(\alpha w_1+\beta w_2)=\alpha\,x*w_1+\beta\,x*w_2\). So a conv layer is a <b>linear</b> map; all its non-linearity comes from the activation.</div>
+<div class="card"><b>Commutativity &amp; associativity</b> (true convolution only): \(x*w=w*x\), \((x*w_1)*w_2=x*(w_1*w_2)\). Two stacked linear conv layers equal one conv with a bigger kernel — another reason we need ReLU between them. Cross-correlation is <i>not</i> commutative.</div></div>
+<div class="card"><b>Theorem (translation equivariance).</b> Let \((T_\delta x)[n]=x[n-\delta]\). Then \((T_\delta x)*w=T_\delta(x*w)\).<br>
+<i>Proof.</i> \(((T_\delta x)*w)[n]=\sum_m x[m-\delta]w[n-m]\). Substitute \(m'=m-\delta\): \(=\sum_{m'}x[m']w[(n-\delta)-m']=(x*w)[n-\delta]=T_\delta(x*w)[n]\). ∎<br>
+<span class="small mut">Conversely, every linear, shift-equivariant map on sequences is a convolution (with \(w\) = its impulse response): convolution is <i>the</i> linear operator that respects translations. Equivariance holds exactly for stride 1 and circular / infinite signals; borders, stride and pooling break it slightly.</span></div>
+<div class="card"><b>Invariance via pooling.</b> Global max/average pooling \(g(x)=\max_n x[n]\) satisfies \(g(T_\delta x)=g(x)\) exactly: equivariant features + global pooling = invariant classifier. Local 2×2 pooling gives invariance only for shifts that stay inside a window.</div>
+
+<h2 id="s3"><span class="n">SEMINAR · 3</span>Convolution is a sparse matrix with tied weights</h2>
+<p>Because it is linear, a 1-D convolution of an \(n\)-vector with a \(k\)-kernel (valid, stride \(s\)) is \(y=Cx\) with \(C\in\mathbb R^{n_{out}\times n}\). Row \(i\) contains the kernel starting at column \(i\,s\): a <b>Toeplitz</b> (banded, constant-diagonal) matrix. Same-coloured cells hold the <i>same</i> parameter.</p>
+<div class="widget"><div class="wt">Toeplitz-matrix visualiser</div><div class="ctrl"><label>n <input type="range" id="tn" min="4" max="12" value="8"></label><label>k <input type="range" id="tk" min="2" max="4" value="3"></label><label>stride <select id="ts"><option>1</option><option>2</option></select></label><label><input type="checkbox" id="tT"> show \(C^\top\) (used by backprop / transposed conv)</label></div>
+<div id="tM" style="overflow:auto"></div><div class="small mut" id="tI" style="margin-top:8px"></div></div>
+<p>Compare with a dense layer, where all \(n_{out}\,n\) entries are free. The conv layer is a dense layer subject to two constraints: most entries are <b>forced to zero</b> (locality) and the rest are <b>forced to be equal</b> along diagonals (sharing). In 2-D the matrix is <i>doubly block-Toeplitz</i>. This view makes backprop trivial: \(\partial L/\partial x=C^\top\,\partial L/\partial y\).</p>
+
+<h2 id="s4"><span class="n">SEMINAR · 4</span>Shapes, parameters, compute, memory</h2>
+<p><b>Output size.</b> With padding \(p\) the padded length is \(n+2p\). The first window starts at 0, the last start position \(t\) must satisfy \(t+d(k-1)\le n+2p-1\), and starts are multiples of \(s\). Hence the number of windows is \(\lfloor (n+2p-d(k-1)-1)/s\rfloor+1\). “Same” padding for \(s=1\), \(d=1\): \(n_{out}=n\iff p=(k-1)/2\).</p>
+<table class="t"><tr><th>Layer</th><th>Parameters</th><th>Multiply-accumulates</th><th>Output activations</th></tr>
+<tr><td>Dense \(n_{in}\to n_{out}\)</td><td>\((n_{in}+1)n_{out}\)</td><td>\(n_{in}n_{out}\)</td><td>\(n_{out}\)</td></tr>
+<tr><td>Conv \(k\times k\), \(C_{in}\to C_{out}\)</td><td>\((k^2C_{in}+1)C_{out}\)</td><td>\(H'W'k^2C_{in}C_{out}\)</td><td>\(H'W'C_{out}\)</td></tr>
+<tr><td>Max-pool</td><td>0</td><td>\(\approx H'W'C\,k^2\) comparisons</td><td>\(H'W'C\)</td></tr></table>
+<div class="callout"><b>Rule of thumb</b>Early layers: few parameters, many activations (memory for backprop is dominated by activations). Late layers: many parameters, few activations. Batch size is usually limited by activation memory, not by weights.</div>
+
+<h2 id="s5"><span class="n">SEMINAR · 5</span>Receptive-field recurrence</h2>
+<p>Let \(j_l\) be the distance (in input pixels) between two adjacent units of layer \(l\), and \(r_l\) the receptive-field size. A layer with kernel \(k_l\), stride \(s_l\), dilation \(d_l\) spans \(d_l(k_l-1)+1\) units of layer \(l-1\), each \(j_{l-1}\) pixels apart, each seeing \(r_{l-1}\) pixels:</p>
+$$ r_l=r_{l-1}+d_l(k_l-1)\,j_{l-1},\qquad j_l=j_{l-1}\,s_l,\qquad r_0=j_0=1.$$
+<p>Example: conv3 → conv3 → pool2 → conv3: \(r=1\to3\to5\to6\to10\). Closed form: \(r_L=1+\sum_{l=1}^{L}d_l(k_l-1)\prod_{i&lt;l}s_i\). The <i>effective</i> receptive field (where gradients are large) is smaller and roughly Gaussian-shaped — we measure it in the Lab.</p>
+
+<h2 id="s6"><span class="n">SEMINAR · 6</span>Backpropagation through convolution and pooling</h2>
+<p>1-D, single channel, stride 1, valid: \(y[i]=\sum_{u=0}^{k-1}x[i+u]\,w[u]+b\). Let \(\delta[i]=\partial L/\partial y[i]\) be the upstream gradient.</p>
+$$\frac{\partial L}{\partial w[u]}=\sum_i\delta[i]\,x[i+u]=(x\star\delta)[u],\qquad \frac{\partial L}{\partial b}=\sum_i\delta[i],\qquad \frac{\partial L}{\partial x[m]}=\sum_{u}\delta[m-u]\,w[u]=(\delta_{\text{pad}}*w)[m].$$
+<ul><li>The <b>weight gradient</b> is a cross-correlation of the input with the output gradient — every position contributes, because the weight is shared (gradients of tied weights <b>add up</b>).</li>
+<li>The <b>input gradient</b> is a <i>full</i> convolution (zero-padded by \(k-1\)) of \(\delta\) with the kernel, i.e. a cross-correlation with the <b>flipped</b> kernel — equivalently \(C^\top\delta\).</li>
+<li><b>Max-pool:</b> \(y=\max(x_1,\dots,x_4)\) ⇒ \(\partial y/\partial x_i=1\) for the arg-max and 0 otherwise: the gradient is <b>routed</b> to the winner (“switches” are stored in the forward pass). <b>Avg-pool:</b> the gradient is split equally, \(\delta/4\) each.</li>
+<li><b>ReLU:</b> passes \(\delta\) where \(x&gt;0\), blocks it elsewhere.</li></ul>
+<details class="sol"><summary>Numerical check (do it by hand)</summary><p>\(x=[1,2,3,4]\), \(w=[1,-1]\) ⇒ \(y=[-1,-1,-1]\). Take \(L=\sum_i y[i]^2/2\) ⇒ \(\delta=y=[-1,-1,-1]\). Then \(\partial L/\partial w[0]=\sum\delta[i]x[i]=-(1+2+3)=-6\), \(\partial L/\partial w[1]=-(2+3+4)=-9\), \(\partial L/\partial x=[\delta_0w_0,\;\delta_1w_0+\delta_0w_1,\;\delta_2w_0+\delta_1w_1,\;\delta_2w_1]=[-1,0,0,1]\). The lab verifies this with PyTorch autograd.</p></details>
+
+<h2 id="s7"><span class="n">SEMINAR · 7</span>Why depth: a theorem sketch</h2>
+<p><b>Lemma (pieces).</b> A ReLU network with one hidden layer of \(m\) units on \(\mathbb R\) is piecewise linear with at most \(m+1\) pieces (each unit adds at most one breakpoint).<br>
+<b>Lemma (folding).</b> With \(g\) the tent map, \(g^{(k)}\) has \(2^k\) pieces and oscillates \(2^{k-1}\) times between 0 and 1; it is computed by a depth-\(k\) network of width 2.<br>
+<b>Theorem (Telgarsky 2016, informal).</b> Any one-hidden-layer network that approximates \(g^{(k)}\) to constant error in \(L^1\) needs on the order of \(2^k\) units. <i>Idea:</i> a function with few pieces cannot cross the level \(\tfrac12\) often enough to track \(2^{k-1}\) oscillations.<br>
+<span class="small mut">Moral: depth multiplies the number of linear regions; width only adds to it. Universal approximation (one hidden layer suffices <i>in principle</i>) says nothing about <i>how many</i> units are needed.</span></p>
+
+<h2 id="s8"><span class="n">SEMINAR · 8</span>The computer science: how convolution is actually computed</h2>
+<div class="grid2"><div class="card"><h3 style="margin-top:0">im2col + GEMM</h3><p class="small">Copy every \(k\times k\times C_{in}\) patch into a row of a matrix \(P\in\mathbb R^{H'W'\times k^2C_{in}}\); reshape the filters into \(F\in\mathbb R^{k^2C_{in}\times C_{out}}\); then \(Y=PF\) is one big matrix multiply, which BLAS / cuBLAS run near peak hardware speed. Cost: memory blow-up by a factor \(\approx k^2\).</p></div>
+<div class="card"><h3 style="margin-top:0">FFT and Winograd</h3><p class="small">Convolution theorem: \(\mathcal F(x*w)=\mathcal F(x)\cdot\mathcal F(w)\). Cost \(O(n\log n)\) instead of \(O(nk)\): wins for large kernels. For the ubiquitous 3×3, cuDNN uses <b>Winograd</b> transforms, which reduce multiplications by ~2.25×.</p></div></div>
+<div class="card"><h3 style="margin-top:0">Complexity &amp; memory layout</h3><p class="small">A naive 6-nested loop costs \(O(B\,H'W'\,C_{out}\,C_{in}\,k^2)\). Layout matters: <b>NCHW</b> (PyTorch default) vs <b>NHWC</b> (TensorFlow, Tensor Cores prefer it). Python loops are ~100–1000× slower than vectorised code — you will measure this in the Lab.</p></div>
+
+<h2 id="s9"><span class="n">SEMINAR · 9</span>Exercises with solutions</h2>
+<div class="steps">
+<div><b>E1.</b> Input 64×64×3, conv 5×5, 32 filters, stride 1, valid. Output shape? Parameters? MACs?<details class="sol"><summary>Solution</summary>\(n=(64-5)/1+1=60\) ⇒ \(60\times60\times32\). Params \(32(5\cdot5\cdot3)+32=2432\). MACs \(60^2\cdot75\cdot32=8\,640\,000\).</details></div>
+<div><b>E2.</b> Which padding keeps a 7×7 kernel “same” at stride 1? What happens with stride 2 on 224×224?<details class="sol"><summary>Solution</summary>\(p=3\). With \(s=2\): \(\lfloor(224+6-7)/2\rfloor+1=112\) (ResNet stem).</details></div>
+<div><b>E3.</b> Compare one 5×5 conv layer with two stacked 3×3 layers, \(C\to C\) channels, no bias.<details class="sol"><summary>Solution</summary>Same receptive field (5). Params \(25C^2\) vs \(18C^2\) (−28%), and two non-linearities instead of one.</details></div>
+<div><b>E4.</b> Compute the receptive field of: conv3, conv3, pool2, conv3, conv3, pool2, conv3.<details class="sol"><summary>Solution</summary>r: 3, 5, 6 (j=2), 10, 14, 16 (j=4), 24.</details></div>
+<div><b>E5.</b> Prove that composing two linear convolutions without a non-linearity is a single convolution. What is the kernel size?<details class="sol"><summary>Solution</summary>Associativity: \((x*w_1)*w_2=x*(w_1*w_2)\); the kernel \(w_1*w_2\) has length \(k_1+k_2-1\).</details></div>
+<div><b>E6.</b> In a 2×2 max-pool window \([[1,7],[3,2]]\) the upstream gradient is 0.5. Give the gradient of the 4 inputs; repeat for average pooling.<details class="sol"><summary>Solution</summary>Max: \([[0,0.5],[0,0]]\). Avg: all 0.125.</details></div>
+</div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="page" id="lab">
+<h2><span class="n">LAB · 0</span>Setup on Google Colab</h2>
+<div class="card"><div class="steps"><div>Click <b>Download notebook</b> below (or copy the cells one by one).</div><div>Open <a href="https://colab.research.google.com" target="_blank">colab.research.google.com</a> → <b>File → Upload notebook</b> → choose the downloaded <span class="mono">.ipynb</span>.</div><div><b>Runtime → Change runtime type → T4 GPU</b> (labs also run on CPU, just slower).</div><div>Run cells top to bottom (<span class="mono">Shift+Enter</span>). Each section says which course idea it verifies.</div></div>
+<button class="btn" style="margin-top:14px" onclick="downloadNotebook('Lab09_DeepLearning_Convolutions.ipynb','Lab 9 — From dense networks to convolutions')">⬇ Download notebook (.ipynb)</button></div>
+<pre class="py">
+# Lab 9 setup: libraries used throughout
+import numpy as np, matplotlib.pyplot as plt, time, torch, torch.nn as nn, torch.nn.functional as F
+from scipy.signal import correlate2d
+torch.manual_seed(0); np.random.seed(0)
+device = 'cuda' if torch.cuda.is_available() else 'cpu'
+print('PyTorch', torch.__version__, '| device:', device)
+</pre>
+
+<h2><span class="n">LAB · 1</span>Convolution from scratch (verifies Course §4–5)</h2>
+<p class="nb">Implement a 2-D cross-correlation with stride and zero-padding using plain loops, then check it against SciPy.</p>
+<pre class="py">
+def conv2d_naive(I, K, stride=1, pad=0):
+    """2-D cross-correlation (what DL libraries call 'convolution')."""
+    I = np.pad(I, pad)                       # zero-padding on all sides
+    kh, kw = K.shape
+    oh = (I.shape[0] - kh)//stride + 1       # output-size formula
+    ow = (I.shape[1] - kw)//stride + 1
+    S = np.zeros((oh, ow))
+    for i in range(oh):
+        for j in range(ow):
+            patch = I[i*stride:i*stride+kh, j*stride:j*stride+kw]
+            S[i, j] = np.sum(patch * K)      # dot product with the receptive field
+    return S
+
+I = np.array([[3,0,1,2,7,4],[1,5,8,9,3,1],[2,7,2,5,1,3],
+              [0,1,3,1,7,8],[4,2,1,6,2,8],[2,4,5,2,3,9]], float)
+K = np.array([[1,0,-1]]*3, float)            # vertical-edge detector
+print(conv2d_naive(I, K))
+print('matches scipy:', np.allclose(conv2d_naive(I, K), correlate2d(I, K, mode='valid')))
+print('same padding shape:', conv2d_naive(I, K, pad=1).shape, '| stride 2 shape:', conv2d_naive(I, K, stride=2).shape)
+</pre>
+
+<h2><span class="n">LAB · 2</span>im2col: turning convolution into one matrix product (Seminar §8)</h2>
+<pre class="py">
+def im2col(I, k, stride=1):
+    H, W = I.shape
+    oh, ow = (H-k)//stride+1, (W-k)//stride+1
+    cols = np.empty((oh*ow, k*k))
+    for i in range(oh):
+        for j in range(ow):
+            cols[i*ow+j] = I[i*stride:i*stride+k, j*stride:j*stride+k].ravel()
+    return cols, (oh, ow)
+
+def conv2d_im2col(I, K, stride=1):
+    cols, shape = im2col(I, K.shape[0], stride)
+    return (cols @ K.ravel()).reshape(shape)     # a single GEMM
+
+big = np.random.rand(256, 256); k5 = np.random.rand(5, 5)
+for f in (conv2d_naive, conv2d_im2col, lambda a, b: correlate2d(a, b, 'valid')):
+    t = time.perf_counter(); out = f(big, k5); print(f'{(time.perf_counter()-t)*1e3:8.1f} ms')
+print('same result:', np.allclose(conv2d_naive(big, k5), conv2d_im2col(big, k5)))
+</pre>
+
+<h2><span class="n">LAB · 3</span>Classic filters on a real photograph</h2>
+<pre class="py">
+from skimage import data, color
+img = color.rgb2gray(data.astronaut())[::2, ::2]           # 256x256 grayscale
+kernels = {
+  'Sobel-x (vertical edges)': np.array([[1,0,-1],[2,0,-2],[1,0,-1]], float),
+  'Sobel-y (horizontal edges)': np.array([[1,2,1],[0,0,0],[-1,-2,-1]], float),
+  'Laplacian': np.array([[0,1,0],[1,-4,1],[0,1,0]], float),
+  'Box blur 5x5': np.ones((5,5))/25 }
+fig, ax = plt.subplots(1, 5, figsize=(20, 4)); ax[0].imshow(img, cmap='gray'); ax[0].set_title('input')
+for a, (name, k) in zip(ax[1:], kernels.items()):
+    a.imshow(correlate2d(img, k, mode='same'), cmap='RdBu_r' if k.sum()==0 else 'gray'); a.set_title(name)
+for a in ax: a.axis('off')
+plt.show()
+</pre>
+
+<h2><span class="n">LAB · 4</span>Equivariance and (approximate) invariance, measured (Seminar §2)</h2>
+<pre class="py">
+x = torch.randn(1, 1, 32, 32)
+conv = nn.Conv2d(1, 8, 3, padding=1, padding_mode='circular', bias=False)   # circular = no border effects
+shift = lambda t, d: torch.roll(t, shifts=(d, d), dims=(2, 3))
+with torch.no_grad():
+    lhs, rhs = conv(shift(x, 3)), shift(conv(x), 3)
+    print('equivariance error  f(Tx) - T f(x):', (lhs - rhs).abs().max().item())
+    pool = nn.MaxPool2d(2)
+    a = pool(conv(x))
+    b2 = pool(conv(shift(x, 2)))
+    print('shift by 2 -> pooled map shifts by exactly 1, error:', (b2 - shift(a, 1)).abs().max().item())
+    b1 = pool(conv(shift(x, 1)))
+    best = min(((b1 - shift(a, s)).norm()/a.norm()).item() for s in (0, 1))
+    print(f'shift by 1 -> no exact correspondence; best relative mismatch {best:.3f}')
+    g = lambda t: conv(t).amax(dim=(2, 3))                  # GLOBAL max-pool
+    print('global max-pool invariance error:', (g(x) - g(shift(x, 5))).abs().max().item())
+</pre>
+<p class="nb">Observe: convolution is exactly equivariant; a shift by 2 (a multiple of the pool stride) maps exactly onto a shift of the pooled map, but a shift by 1 does not; global pooling is exactly invariant.</p>
+
+<h2><span class="n">LAB · 5</span>Backprop through conv and max-pool, checked with autograd (Seminar §6)</h2>
+<pre class="py">
+x = torch.tensor([[[1., 2., 3., 4.]]], requires_grad=True)
+w = torch.tensor([[[1., -1.]]], requires_grad=True)
+y = F.conv1d(x, w)                      # cross-correlation: y = [-1,-1,-1]
+L = (y**2).sum()/2; L.backward()
+print('y =', y.detach().numpy().ravel(), '| dL/dw =', w.grad.numpy().ravel(), '| dL/dx =', x.grad.numpy().ravel())
+# expected from the seminar: dL/dw = [-6, -9], dL/dx = [-1, 0, 0, 1]
+
+z = torch.tensor([[[[1., 7.], [3., 2.]]]], requires_grad=True)
+F.max_pool2d(z, 2).backward(torch.tensor([[[[0.5]]]]))
+print('max-pool gradient routing:\n', z.grad[0, 0])
+</pre>
+
+<h2><span class="n">LAB · 6</span>Counting parameters (Course §10)</h2>
+<pre class="py">
+def n_params(m): return sum(p.numel() for p in m.parameters())
+
+exA = nn.Sequential(nn.Conv2d(1, 5, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+                    nn.Conv2d(5, 5, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+                    nn.Flatten(), nn.Linear(7*7*5, 10))
+exB = nn.Sequential(nn.Conv2d(3, 8, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+                    nn.Conv2d(8, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+                    nn.Flatten(), nn.Linear(28*28*16, 2))
+mlp_cifar = nn.Sequential(nn.Flatten(), nn.Linear(32*32*3, 1000), nn.ReLU(), nn.Linear(1000, 10))
+print('Exercise A:', n_params(exA), '(expected 2740)')
+print('Exercise B:', n_params(exB), '(expected 26482)')
+print('Dense CIFAR MLP:', f'{n_params(mlp_cifar):,}', '(expected 3,083,010)')
+# shapes layer by layer
+t = torch.zeros(1, 3, 112, 112)
+for layer in exB: t = layer(t); print(f'{layer.__class__.__name__:10s} -> {tuple(t.shape)}')
+</pre>
+
+<h2><span class="n">LAB · 7</span>MLP vs CNN on MNIST: the main experiment</h2>
+<pre class="py">
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader
+tf = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.1307,), (0.3081,))])
+train = datasets.MNIST('.', train=True, download=True, transform=tf)
+test  = datasets.MNIST('.', train=False, download=True, transform=tf)
+tr_dl = DataLoader(train, batch_size=128, shuffle=True, num_workers=2)
+te_dl = DataLoader(test, batch_size=1000)
+
+def make_mlp(): return nn.Sequential(nn.Flatten(), nn.Linear(784, 256), nn.ReLU(), nn.Linear(256, 128), nn.ReLU(), nn.Linear(128, 10))
+def make_cnn(): return nn.Sequential(
+    nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),     # 28 -> 14
+    nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),    # 14 -> 7
+    nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(),
+    nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(64, 10))       # global average pooling
+
+def run(model, epochs=3, perm=None):
+    model = model.to(device); opt = torch.optim.Adam(model.parameters(), 1e-3)
+    def prep(x):
+        x = x.to(device)
+        if perm is not None: x = x.view(x.size(0), -1)[:, perm].view_as(x)   # fixed pixel shuffle
+        return x
+    for ep in range(epochs):
+        model.train()
+        for x, y in tr_dl:
+            opt.zero_grad(); loss = F.cross_entropy(model(prep(x)), y.to(device)); loss.backward(); opt.step()
+        model.eval(); correct = 0
+        with torch.no_grad():
+            for x, y in te_dl: correct += (model(prep(x)).argmax(1).cpu() == y).sum().item()
+        print(f'  epoch {ep+1}: test accuracy {correct/len(test):.4f}')
+    return correct/len(test)
+
+print('MLP params', n_params(make_mlp())); acc_mlp = run(make_mlp())
+print('CNN params', n_params(make_cnn())); cnn = make_cnn(); acc_cnn = run(cnn)
+</pre>
+<p class="nb">Expected: the CNN reaches ≈99% with about 10× fewer parameters than the MLP (≈97.5–98%).</p>
+
+<h2><span class="n">LAB · 8</span>The permuted-pixel experiment: proof that CNNs exploit geometry</h2>
+<pre class="py">
+perm = torch.randperm(784, device=device)          # ONE fixed shuffle for all images
+plt.figure(figsize=(6, 3)); x0 = train[0][0]
+plt.subplot(1, 2, 1); plt.imshow(x0[0], cmap='gray'); plt.title('original'); plt.axis('off')
+plt.subplot(1, 2, 2); plt.imshow(x0.view(-1)[perm.cpu()].view(28, 28), cmap='gray'); plt.title('permuted'); plt.axis('off'); plt.show()
+print('MLP on permuted pixels:'); run(make_mlp(), perm=perm)
+print('CNN on permuted pixels:'); run(make_cnn(), perm=perm)
+</pre>
+<p class="nb">The MLP's accuracy is unchanged (a dense layer is permutation-agnostic: it just learns permuted weights). The CNN drops markedly: its locality prior is now false. Inductive bias helps exactly when it matches the data.</p>
+
+<h2><span class="n">LAB · 9</span>Look inside: learned filters and feature maps</h2>
+<pre class="py">
+W1 = cnn[0].weight.detach().cpu()                  # 16 x 1 x 3 x 3
+fig, ax = plt.subplots(2, 8, figsize=(12, 3))
+for i, a in enumerate(ax.flat): a.imshow(W1[i, 0], cmap='RdBu_r'); a.axis('off')
+plt.suptitle('first-layer filters'); plt.show()
+
+x, y = test[0]
+with torch.no_grad():
+    fmap = cnn[1](cnn[0](x[None].to(device)))[0].cpu()  # after conv + ReLU
+fig, ax = plt.subplots(2, 8, figsize=(14, 4))
+for i, a in enumerate(ax.flat): a.imshow(fmap[i], cmap='magma'); a.axis('off')
+plt.suptitle(f'feature maps for a "{y}"   |   ReLU sparsity: {(fmap==0).float().mean():.0%} zeros'); plt.show()
+</pre>
+
+<h2><span class="n">LAB · 10</span>Measure the effective receptive field (Seminar §5)</h2>
+<pre class="py">
+x = torch.zeros(1, 1, 28, 28, device=device, requires_grad=True)
+feat = cnn[:8](x)                                   # up to the 3rd conv + ReLU: 64 x 7 x 7
+feat[0, :, 3, 3].sum().backward()                   # centre unit
+g = x.grad[0, 0].abs().cpu()
+plt.imshow(g, cmap='inferno'); plt.title('|d centre unit / d input|  (theoretical RF = 18 px)'); plt.colorbar(); plt.show()
+</pre>
+<p class="nb">Theoretical RF of conv3-pool2-conv3-pool2-conv3: 1→3→4→8→10→18. Note: with all-zero input some ReLUs may be inactive; try x = torch.randn(...) as well.</p>
+
+<h2><span class="n">LAB · 11</span>Challenges (homework)</h2>
+<div class="steps"><div>Replace the max-pooling layers of the CNN with stride-2 convolutions. Compare parameters and accuracy.</div>
+<div>Implement <span class="mono">conv2d_backward(I, K, dS)</span> in NumPy returning \(\partial L/\partial K\) and \(\partial L/\partial I\); check it against autograd.</div>
+<div>Train the CNN on 1%, 10% and 100% of MNIST and plot test accuracy vs dataset size for MLP and CNN. Where is the gap largest? Explain with the bias–variance trade-off.</div>
+<div>Overfit a single batch of 32 images (no augmentation) to ~100% training accuracy — the sanity check from Course §12.</div></div>
+</section>
+
+<!-- ================= TEST ================= -->
+<section class="page" id="acronyms"></section>
+<section class="page" id="test"><h2><span class="n">SELF-TEST</span>Ten questions, instant feedback</h2><div id="quiz1"></div></section>
+</main>
+<footer>Artificial Intelligence · Lecture 9 — Deep Learning &amp; Convolutions · interactive edition</footer>
+
+<script>/* ===== shared engine: tabs, knowledge graph, math, code, quizzes, notebook export ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function showTab(id){$$('section.page').forEach(s=>s.classList.toggle('on',s.id===id));$$('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  history.replaceState(null,'','#'+id);window.scrollTo({top:$('nav.tabs').offsetTop,behavior:'smooth'});document.dispatchEvent(new CustomEvent('tab',{detail:id}))}
+function initTabs(){$$('nav.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));const h=location.hash.slice(1),el=h&&document.getElementById(h);showTab(el&&el.classList.contains('page')?h:$$('section.page')[0].id);window.scrollTo(0,0)}
+function goto(tab,anchor){showTab(tab);if(anchor)setTimeout(()=>{const e=document.getElementById(anchor);e&&e.scrollIntoView({behavior:'smooth',block:'start'})},120)}
+window.addEventListener('scroll',()=>{const h=document.documentElement;$('#progress').style.width=(100*h.scrollTop/(h.scrollHeight-h.clientHeight))+'%'});
+/* math */
+function renderMath(){if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:c=>c.command==='\\href'&&c.url.startsWith('#acr-')})}}
+/* code highlighting + copy */
+function hl(src){const esc=src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ return esc.replace(/(#[^\n]*)|("""[\s\S]*?"""|'[^'\n]*'|"[^"\n]*")|\b(def|class|return|import|from|as|for|in|if|elif|else|while|with|lambda|None|True|False|and|or|not|print|yield|break|continue|assert|is|pass|try|except|raise|global)\b|\b(\d+\.?\d*(?:e-?\d+)?)\b|(\b[a-zA-Z_]\w*)(?=\()/g,
+ (m,c,s,k,n,f)=>c?`<span class="c">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:n?`<span class="nu">${n}</span>`:f?`<span class="f">${f}</span>`:m)}
+function initCode(){$$('pre.py').forEach(p=>{const raw=p.textContent.replace(/^\n/,'').replace(/\s+$/,'');p.dataset.raw=raw;p.innerHTML=hl(raw);const b=document.createElement('button');b.className='copy';b.textContent='copy';
+ b.onclick=()=>{navigator.clipboard.writeText(raw).then(()=>{b.textContent='copied ✓';setTimeout(()=>b.textContent='copy',1400)})};p.appendChild(b)})}
+/* notebook export */
+function downloadNotebook(fname,title){const cells=[{cell_type:'markdown',metadata:{},source:['# '+title+'\n','Run on Google Colab: Runtime → Change runtime type → GPU (T4) recommended.']}];
+ $$('#lab h2, #lab h3, #lab p.nb, #lab pre.py').forEach(e=>{if(e.tagName==='PRE')cells.push({cell_type:'code',metadata:{},execution_count:null,outputs:[],source:e.dataset.raw.split('\n').map((l,i,a)=>i<a.length-1?l+'\n':l)});
+  else{const t=e.tagName==='H2'?'## ':e.tagName==='H3'?'### ':'';cells.push({cell_type:'markdown',metadata:{},source:[t+e.innerText.replace(/\n+/g,' ')]})}});
+ const nb={nbformat:4,nbformat_minor:5,metadata:{kernelspec:{name:'python3',display_name:'Python 3'},language_info:{name:'python'},colab:{provenance:[]},accelerator:'GPU'},cells};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(nb,null,1)],{type:'application/json'}));a.download=fname;a.click()}
+/* quizzes */
+function initQuiz(el,qs){qs=qs.map(q=>{const idx=q.o.map((_,i)=>i).sort(()=>Math.random()-.5);return{...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});let score=0,done=0;el.classList.add('quiz');el.innerHTML='';qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<b>Question ${i+1}.</b> ${q.q}`;
+ q.o.forEach((o,j)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o;b.onclick=()=>{if(d.dataset.done)return;d.dataset.done=1;done++;
+  if(j===q.a){b.classList.add('ok');score++}else{b.classList.add('no');d.querySelectorAll('.opt')[q.a].classList.add('ok')}ex.style.display='block';sc.innerHTML=`Score: <span class="score gt">${score}/${qs.length}</span>`+(done===qs.length?(score===qs.length?' — perfect! 🏆':' — review the explanations ↑'):'');renderMathIn(d)};d.appendChild(b)});
+ const ex=document.createElement('div');ex.className='ex';ex.innerHTML='💡 '+q.e;d.appendChild(ex);el.appendChild(d)});const sc=document.createElement('div');sc.className='mut';sc.style.marginTop='10px';el.appendChild(sc)}
+function renderMathIn(n){if(window.renderMathInElement)renderMathInElement(n,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false,trust:c=>c.command==='\\href'&&c.url.startsWith('#acr-')})}
+/* scroll reveal */
+function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});$$('.card,.widget,.callout,h2').forEach(e=>{e.classList.add('reveal');io.observe(e)})}
+/* knowledge graph (own force layout) */
+function initKG(svgId,data){const svg=document.getElementById(svgId),W=1000,H=620;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const NS='http://www.w3.org/2000/svg';
+ const col={core:'#7c5cff',math:'#facc15',cs:'#22d3ee',lab:'#34d399',prior:'#94a3b8',ext:'#f472b6'};
+ const N=data.nodes.map((n,i)=>({...n,x:W/2+Math.cos(i*2.4)*220*(0.4+Math.random()),y:H/2+Math.sin(i*2.4)*200*(0.4+Math.random()),vx:0,vy:0}));const id=Object.fromEntries(N.map(n=>[n.id,n]));
+ const E=data.edges.map(([a,b])=>({s:id[a],t:id[b]}));const deg={};E.forEach(e=>{deg[e.s.id]=(deg[e.s.id]||0)+1;deg[e.t.id]=(deg[e.t.id]||0)+1});
+ const defs=document.createElementNS(NS,'defs');defs.innerHTML='<marker id="ar'+svgId+'" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5a6a96"/></marker>';svg.appendChild(defs);
+ const gE=document.createElementNS(NS,'g'),gN=document.createElementNS(NS,'g');svg.append(gE,gN);
+ E.forEach(e=>{e.el=document.createElementNS(NS,'line');e.el.setAttribute('class','edge');e.el.setAttribute('marker-end',`url(#ar${svgId})`);gE.appendChild(e.el)});
+ const info=document.getElementById(svgId+'-info');
+ N.forEach(n=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','node');const r=8+3*Math.sqrt(deg[n.id]||1);n.r=r;
+  g.innerHTML=`<circle r="${r}" fill="${col[n.g]}"><animate attributeName="r" values="${r};${r+2};${r}" dur="${2+Math.random()*2}s" repeatCount="indefinite"/></circle><text dy="${r+13}" text-anchor="middle">${n.l}</text>`;n.el=g;gN.appendChild(g);
+  g.onmouseenter=()=>focus(n);g.onmouseleave=()=>focus(null);g.onclick=()=>{select(n)};
+  let drag=false;g.onpointerdown=ev=>{drag=true;g.setPointerCapture(ev.pointerId);n.fix=true};g.onpointermove=ev=>{if(!drag)return;const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());n.x=q.x;n.y=q.y;alpha=Math.max(alpha,.3)};g.onpointerup=()=>{drag=false;n.fix=false}});
+ function focus(n){const nb=new Set();if(n){nb.add(n.id);E.forEach(e=>{if(e.s===n||e.t===n){nb.add(e.s.id);nb.add(e.t.id)}})}
+  N.forEach(m=>m.el.classList.toggle('dim',!!n&&!nb.has(m.id)));E.forEach(e=>{const on=n&&(e.s===n||e.t===n);e.el.classList.toggle('hi',!!on);e.el.classList.toggle('dim',!!n&&!on)})}
+ function select(n){const pre=E.filter(e=>e.t===n).map(e=>e.s.l),post=E.filter(e=>e.s===n).map(e=>e.t.l);
+  info.innerHTML=`<h4 style="color:${col[n.g]}">${n.l}</h4><div class="small">${n.d}</div>${pre.length?`<div class="small mut" style="margin-top:8px"><b>Needs:</b> ${pre.join(', ')}</div>`:''}${post.length?`<div class="small mut"><b>Leads to:</b> ${post.join(', ')}</div>`:''}${n.to?`<button class="btn" style="margin-top:10px" onclick="goto('${n.to[0]}','${n.to[1]||''}')">Open lesson →</button>`:''}`;renderMathIn(info)}
+ let alpha=1;function tick(){for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy+.01,f=3400/d2;const d=Math.sqrt(d2);dx/=d;dy/=d;a.vx-=f*dx;a.vy-=f*dy;b.vx+=f*dx;b.vy+=f*dy}
+  E.forEach(e=>{let dx=e.t.x-e.s.x,dy=e.t.y-e.s.y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-110)*.02;dx/=d;dy/=d;e.s.vx+=f*dx;e.s.vy+=f*dy;e.t.vx-=f*dx;e.t.vy-=f*dy});
+  N.forEach(n=>{n.vx+=(W/2-n.x)*.004;n.vy+=(H/2-n.y)*.0025;if(n.layer!=null)n.vx+=((70+n.layer*(W-140)/data.layers)-n.x)*.08;if(!n.fix){n.x+=n.vx*alpha;n.y+=n.vy*alpha}n.vx*=.6;n.vy*=.6;n.x=Math.max(40,Math.min(W-40,n.x));n.y=Math.max(30,Math.min(H-40,n.y))});
+  E.forEach(e=>{e.el.setAttribute('x1',e.s.x);e.el.setAttribute('y1',e.s.y);e.el.setAttribute('x2',e.t.x);e.el.setAttribute('y2',e.t.y)});N.forEach(n=>n.el.setAttribute('transform',`translate(${n.x},${n.y})`));
+  alpha=Math.max(.02,alpha*.985);requestAnimationFrame(tick)}tick();select(N[0])}
+/* hero particle-net animation */
+function heroAnim(){const c=$('header.hero canvas'),x=c.getContext('2d');let w,h,P=[];function rs(){w=c.width=c.offsetWidth*devicePixelRatio;h=c.height=c.offsetHeight*devicePixelRatio;P=Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6}))}rs();addEventListener('resize',rs);
+ (function f(){x.clearRect(0,0,w,h);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1});const L=140*devicePixelRatio;
+ for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<L){x.strokeStyle=`rgba(124,92,255,${.5*(1-d/L)})`;x.lineWidth=devicePixelRatio;x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+ P.forEach(p=>{x.fillStyle='#22d3ee';x.beginPath();x.arc(p.x,p.y,2*devicePixelRatio,0,7);x.fill()});requestAnimationFrame(f)})()}
+/* matrix/heatmap helpers */
+const VIR=[[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
+function lerp(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+function heat(v,lo,hi,div){const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo||1)));if(div){const u=2*t-1,z=[21,29,46];const c=u<0?lerp(z,[59,130,246],-u):lerp(z,[251,146,60],u);return `rgb(${c})`}
+ const x=t*9,k=Math.min(8,Math.floor(x));return `rgb(${lerp(VIR[k],VIR[k+1],x-k)})`}
+function drawMat(cv,M,opt={}){const ctx=cv.getContext('2d'),R=M.length,C=M[0].length,s=opt.cell||Math.floor(cv.width/C);let lo=Infinity,hi=-Infinity;M.flat().forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});if(opt.lo!=null)lo=opt.lo;if(opt.hi!=null)hi=opt.hi;
+ if(opt.div){const m=Math.max(Math.abs(lo),Math.abs(hi));lo=-m;hi=m}ctx.clearRect(0,0,cv.width,cv.height);
+ for(let i=0;i<R;i++)for(let j=0;j<C;j++){ctx.fillStyle=opt.gray?`rgb(${255*(M[i][j]-lo)/(hi-lo||1)|0},${255*(M[i][j]-lo)/(hi-lo||1)|0},${255*(M[i][j]-lo)/(hi-lo||1)|0})`:heat(M[i][j],lo,hi,opt.div);ctx.fillRect(j*s,i*s,s-(opt.gap||0),s-(opt.gap||0));
+  if(opt.num){ctx.fillStyle='#fff';ctx.font=`${Math.floor(s*.36)}px JetBrains Mono,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(+M[i][j].toFixed(opt.dec||0),j*s+s/2,i*s+s/2)}}}
+function xcorr2(I,K,stride=1,pad=0){const H=I.length,W=I[0].length,kh=K.length,kw=K[0].length;const P=Array.from({length:H+2*pad},(_,i)=>Array.from({length:W+2*pad},(_,j)=>{const a=i-pad,b=j-pad;return a>=0&&a<H&&b>=0&&b<W?I[a][b]:0}));
+ const oh=Math.floor((H+2*pad-kh)/stride)+1,ow=Math.floor((W+2*pad-kw)/stride)+1,O=[];for(let i=0;i<oh;i++){O.push([]);for(let j=0;j<ow;j++){let s=0;for(let u=0;u<kh;u++)for(let v=0;v<kw;v++)s+=P[i*stride+u][j*stride+v]*K[u][v];O[i].push(s)}}return O}
+function maxpool(M,k=2,s=2){const O=[];for(let i=0;i+k<=M.length;i+=s){const r=[];for(let j=0;j+k<=M[0].length;j+=s){let m=-Infinity;for(let u=0;u<k;u++)for(let v=0;v<k;v++)m=Math.max(m,M[i+u][j+v]);r.push(m)}O.push(r)}return O}
+const relu=M=>M.map(r=>r.map(v=>Math.max(0,v)));
+const fmt=n=>n.toLocaleString('en-US');
+/* draw-a-digit pad (28x28) */
+function digitPad(cv,onchange){const N=28,M=Array.from({length:N},()=>Array(N).fill(0)),ctx=cv.getContext('2d'),s=cv.width/N;let down=false;
+ function paint(){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(M[i][j]>0){const g=255*M[i][j]|0;ctx.fillStyle=`rgb(${g},${g},${g})`;ctx.fillRect(j*s,i*s,s,s)}}
+ function at(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*N,y=(e.clientY-r.top)/r.height*N;for(let i=0;i<N;i++)for(let j=0;j<N;j++){const d=Math.hypot(i+.5-y,j+.5-x);if(d<1.6)M[i][j]=Math.min(1,M[i][j]+(d<.9?1:.35))}paint();onchange(M)}
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);at(e)};cv.onpointermove=e=>{if(down)at(e)};cv.onpointerup=()=>down=false;
+ const api={M,clear(){M.forEach(r=>r.fill(0));paint();onchange(M)},preset(fn){M.forEach((r,i)=>r.forEach((_,j)=>r[j]=fn(i,j)));paint();onchange(M)},shift(dx,dy){const C=M.map(r=>r.slice());for(let i=0;i<N;i++)for(let j=0;j<N;j++){const a=i-dy,b=j-dx;M[i][j]=a>=0&&a<N&&b>=0&&b<N?C[a][b]:0}paint();onchange(M)}};paint();return api}
+function sevenDigit(i,j){/* a synthetic '7' */const t=(i>=5&&i<=7&&j>=7&&j<=21)?1:0;const d=Math.abs((j-21)+(i-7)*0.55);return Math.max(t,(i>=7&&i<=23&&d<1.3)?1:0)}
+document.addEventListener('DOMContentLoaded',()=>{initTabs();initCode();heroAnim();if(window.pageInit)pageInit();initReveal();setTimeout(()=>{renderMath();if(typeof ACRONYMS!=='undefined')initAcronyms(ACRONYMS)},50)});
+/* ===== acronyms: glossary section + automatic links on every occurrence ===== */
+const ACR={},ACR_NS='http://www.w3.org/2000/svg';let ACRtext=null,ACRcode=null,ACRci=null,ACRlow={},acrRet=null,acrObs=null,acrBusy=false;
+const acrId=k=>'acr-'+k.replace(/[^A-Za-z0-9]/g,'');
+function initAcronyms(list){list.forEach(([k,e,d])=>ACR[k]={e,d});const alt=Object.keys(ACR).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+ ACRtext=new RegExp(`(?<![A-Za-z0-9_])(${alt})s?(?![a-z])`,'g');ACRcode=new RegExp(`(?<![A-Z0-9])(${alt})s?(?![a-z])`,'g');
+ const alt3=Object.keys(ACR).filter(k=>k.length>=3).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');ACRci=new RegExp(`(?<![A-Za-z0-9])(${alt3})s?(?![a-z])`,'gi');Object.keys(ACR).forEach(k=>ACRlow[k.toLowerCase()]=k);
+ const sec=$('#acronyms'),keys=Object.keys(ACR).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));const L=[...new Set(keys.map(k=>k[0].toUpperCase()))];
+ sec.innerHTML=`<button class="ghost" id="acrBack" style="display:none">↩ Back to where you were</button><h2><span class="n">ACRONYMS</span>Every acronym used on this page</h2>
+ <p>Each of the ${keys.length} acronyms below is linked wherever it appears on this page: in the text, tables, diagrams, formulas, quizzes and code cells. Click any dotted-underlined acronym to land here. Use <b>↩ Back</b> to return.</p>
+ <div class="letters">${L.map(l=>`<a href="#acrL-${l}">${l}</a>`).join('')}</div>
+ <table class="t"><tr><th>Acronym</th><th>Stands for</th><th>Meaning in this lecture</th><th>Links</th></tr>${keys.map((k,i)=>`<tr id="${acrId(k)}"${i===0||k[0].toUpperCase()!==keys[i-1][0].toUpperCase()?` data-l="${k[0].toUpperCase()}"`:''}><td class="acr-term">${k}</td><td>${ACR[k].e}</td><td class="small">${ACR[k].d}</td><td class="mono small" data-cnt="${acrId(k)}"></td></tr>`).join('')}</table>`;
+ renderMathIn(sec);$$('tr[data-l]',sec).forEach(r=>{const s=document.createElement('span');s.id='acrL-'+r.dataset.l;r.firstChild.prepend(s)});
+ $('#acrBack').onclick=()=>{if(!acrRet)return;showTab(acrRet.tab);setTimeout(()=>window.scrollTo({top:acrRet.y,behavior:'smooth'}),140)};
+ document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';if(!h.startsWith('#acr'))return;e.preventDefault();e.stopPropagation();acrGo(h.slice(1))},true);
+ acrLink(document.body);acrObs=new MutationObserver(()=>{if(!acrBusy){acrBusy=true;requestAnimationFrame(()=>{acrLink(document.body);acrBusy=false})}});acrObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+ document.addEventListener('tab',e=>{if(e.detail==='acronyms')acrCount()})}
+function acrGo(id){const cur=$('section.page.on');if(cur&&cur.id!=='acronyms')acrRet={tab:cur.id,y:window.scrollY};showTab('acronyms');$('#acrBack').style.display=acrRet?'':'none';
+ setTimeout(()=>{const el=document.getElementById(id);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});const row=el.closest('tr');if(row){row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash')}},160)}
+function acrCount(){$$('[data-cnt]').forEach(c=>{const n=$$(`a[href="#${c.dataset.cnt}"]`).filter(a=>!a.closest('#acronyms')).length;c.textContent=n+'×'})}
+function acrMake(key,word,svg,parent){const id=acrId(key),tip=`${key}: ${ACR[key].e}`;let a;
+ if(svg){a=document.createElementNS(ACR_NS,'a');a.setAttribute('href','#'+id);a.setAttribute('class','acr-svg');const t=document.createElementNS(ACR_NS,'tspan');t.textContent=word;const ti=document.createElementNS(ACR_NS,'title');ti.textContent=tip;a.append(ti,t)}
+ else{a=document.createElement('a');a.className='acr';a.href='#'+id;a.title=tip;a.textContent=word}return a}
+function acrLink(root){if(!ACRtext)return;if(acrObs)acrObs.disconnect();
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest('script,style,textarea,option,select,title,.katex,a.acr,a.acr-svg,.acr-term,.letters'))return NodeFilter.FILTER_REJECT;
+  if(n.data.includes('\\')&&!p.closest('pre'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+ const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ nodes.forEach(n=>{const p=n.parentElement,res=p.closest('pre')?[ACRci,ACRcode]:[ACRtext];let parts=[n.data];
+  res.forEach(re=>{parts=parts.flatMap(s=>{if(typeof s!=='string')return[s];const out=[];let last=0,m;re.lastIndex=0;while((m=re.exec(s))){out.push(s.slice(last,m.index),{k:ACR[m[1]]?m[1]:ACRlow[m[1].toLowerCase()],w:m[0]});last=m.index+m[0].length}out.push(s.slice(last));return out})});
+  if(parts.every(s=>typeof s==='string'))return;const svg=p.namespaceURI===ACR_NS,fr=document.createDocumentFragment();parts.forEach(s=>{if(typeof s==='string'){if(s)fr.append(s)}else fr.append(acrMake(s.k,s.w,svg,p))});n.replaceWith(fr)});
+ if(acrObs)acrObs.observe(document.body,{childList:true,subtree:true,characterData:true})}
+
+/* ===== Lecture 9 widgets ===== */
+const KG1={layers:6,nodes:[
+{id:'mlp',l:'MLP / dense layer',g:'prior',layer:0,d:'Fully-connected layers \\(h=\\sigma(Wx+b)\\): every input connected to every neuron.',to:['course','c1']},
+{id:'bp',l:'Backpropagation',g:'prior',layer:0,d:'Chain rule applied layer by layer to get gradients of the loss.',to:['seminar','s6']},
+{id:'gd',l:'Gradient descent',g:'prior',layer:0,d:'SGD / Adam update parameters along the negative gradient.'},
+{id:'of',l:'Overfitting',g:'prior',layer:0,d:'Too many free parameters for too little data ⇒ low training error, high test error.',to:['course','c12']},
+{id:'wall',l:'Dense wall',g:'core',layer:1,d:'Parameter explosion of dense layers on images: 10.5 billion weights for one photo.',to:['course','c1']},
+{id:'dl',l:'Deep learning',g:'core',layer:1,d:'Learning a hierarchy of representations end-to-end instead of hand-engineering features.',to:['course','c2']},
+{id:'depth',l:'Depth efficiency',g:'math',layer:2,d:'Sawtooth example: \\(2^k\\) linear pieces with \\(2k\\) units in depth \\(k\\) vs \\(\\sim2^k\\) units in one layer.',to:['seminar','s7']},
+{id:'loc',l:'Local connectivity',g:'core',layer:2,d:'Each neuron looks at a small window: its receptive field.',to:['course','c3']},
+{id:'share',l:'Weight sharing',g:'core',layer:2,d:'The same filter is used at every spatial position.',to:['course','c3']},
+{id:'equi',l:'Equivariance',g:'math',layer:3,d:'\\(f(T_\\delta x)=T_\\delta f(x)\\): shifting the input shifts the feature map.',to:['seminar','s2']},
+{id:'conv',l:'Discrete convolution',g:'math',layer:2,d:'\\((x*w)[n]=\\sum_m x[m]w[n-m]\\); cross-correlation omits the flip.',to:['seminar','s1']},
+{id:'toep',l:'Toeplitz matrix view',g:'math',layer:3,d:'Convolution = sparse, weight-tied matrix \\(C\\); backprop uses \\(C^\\top\\).',to:['seminar','s3']},
+{id:'layer',l:'Conv layer',g:'core',layer:3,d:'Filters \\(k\\times k\\times C_{in}\\), \\(C_{out}\\) of them, sliding with stride and padding.',to:['course','c4']},
+{id:'fmap',l:'Feature map',g:'core',layer:4,d:'Output channel of one filter: where its pattern occurs.',to:['course','c9']},
+{id:'hyp',l:'Stride / padding',g:'math',layer:4,d:'\\(n_{out}=\\lfloor (n+2p-k)/s\\rfloor+1\\).',to:['course','c5']},
+{id:'pool',l:'Pooling',g:'core',layer:4,d:'Max / average over windows; shrinks maps, no parameters.',to:['course','c7']},
+{id:'inv',l:'Local invariance',g:'core',layer:5,d:'Small shifts inside a pool window do not change the output; global pooling gives exact invariance.',to:['seminar','s2']},
+{id:'rf',l:'Receptive field',g:'math',layer:5,d:'\\(r_l=r_{l-1}+d_l(k_l-1)j_{l-1}\\).',to:['course','c8']},
+{id:'relu',l:'ReLU sparsity',g:'core',layer:4,d:'\\(\\max(0,x)\\): non-saturating, many exact zeros.',to:['course','c11']},
+{id:'count',l:'Parameter counting',g:'math',layer:5,d:'conv \\((k^2C_{in}+1)C_{out}\\), dense \\((n+1)m\\), pool 0.',to:['course','c10']},
+{id:'arch',l:'CNN architecture',g:'core',layer:6,d:'[conv-ReLU-pool]×N → GAP/flatten → dense → softmax.',to:['course','c11']},
+{id:'cbp',l:'Backprop through conv',g:'math',layer:4,d:'\\(\\partial L/\\partial w=x\\star\\delta\\), \\(\\partial L/\\partial x\\)= full conv with flipped kernel; max-pool routes gradient.',to:['seminar','s6']},
+{id:'im2col',l:'im2col + GEMM',g:'cs',layer:4,d:'Unfold patches into a matrix ⇒ one fast matrix multiply.',to:['seminar','s8']},
+{id:'fft',l:'FFT / Winograd',g:'cs',layer:5,d:'Fast convolution algorithms for large / 3×3 kernels.',to:['seminar','s8']},
+{id:'life',l:'ML project loop',g:'cs',layer:6,d:'Plan → data → features → explore → refine → test → maintain, iteratively.',to:['course','c12']},
+{id:'bv',l:'Bias vs variance',g:'core',layer:6,d:'Error analysis decides the next action.',to:['course','c12']},
+{id:'l1',l:'NumPy conv lab',g:'lab',layer:5,d:'Implement convolution and im2col from scratch.',to:['lab']},
+{id:'l2',l:'MLP vs CNN on MNIST',g:'lab',layer:6,d:'Fewer parameters, higher accuracy; permuted-pixel experiment.',to:['lab']},
+{id:'l3',l:'Filter & map viz',g:'lab',layer:6,d:'Inspect learned filters, feature maps, effective receptive field.',to:['lab']}],
+edges:[['mlp','wall'],['of','wall'],['mlp','dl'],['dl','depth'],['wall','loc'],['wall','share'],['loc','layer'],['share','layer'],['share','equi'],['conv','equi'],['conv','toep'],['toep','layer'],['layer','fmap'],['layer','hyp'],['hyp','rf'],['pool','rf'],['fmap','pool'],['pool','inv'],['equi','inv'],['layer','relu'],['hyp','count'],['layer','count'],['count','arch'],['inv','arch'],['relu','arch'],['bp','cbp'],['toep','cbp'],['layer','im2col'],['im2col','fft'],['gd','life'],['of','bv'],['bv','life'],['arch','life'],['layer','l1'],['im2col','l1'],['arch','l2'],['equi','l2'],['l2','l3'],['rf','l3'],['dl','arch'],['depth','arch']]};
+
+const KER={sobx:[[1,0,-1],[2,0,-2],[1,0,-1]],soby:[[1,2,1],[0,0,0],[-1,-2,-1]],blur:[[1,1,1],[1,1,1],[1,1,1]].map(r=>r.map(v=>v/9)),sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]],lap:[[0,1,0],[1,-4,1],[0,1,0]]};
+/* dense calc */
+function dset(h,w,c){$('#dH').value=h;$('#dW').value=w;$('#dC').value=c;dcalc()}
+function dcalc(){const H=+$('#dH').value,W=+$('#dW').value,C=+$('#dC').value,h=+$('#dh').value,k=+$('#dk').value;const P=H*W*C*h+h+h*k+k,cv=(9*C+1)*64;
+ $('#dP').textContent=fmt(P);$('#dCv').textContent=fmt(cv);const gb=P*4/1e9;$('#dM').innerHTML=`input dimension d = ${fmt(H*W*C)} · float32 memory ≈ ${gb<1?(gb*1000).toFixed(1)+' MB':gb.toFixed(1)+' GB'} · ratio dense/conv ≈ ${fmt(Math.round(P/cv))}×`;
+ const c=$('#dBar'),x=c.getContext('2d');x.clearRect(0,0,900,90);const L=v=>Math.log10(v)/11*780;[[P,'dense','#f472b6',8],[cv,'conv','#34d399',50]].forEach(([v,n,co,y])=>{x.fillStyle=co;x.fillRect(170,y,L(v)*0.9,30);x.fillStyle='#e6ebf5';x.font='14px Inter';x.fillText(n+' (log scale)',4,y+20)});}
+/* sawtooth */
+function saw(){const k=+$('#sk').value,c=$('#saw'),x=c.getContext('2d');x.clearRect(0,0,900,230);const g=t=>2*Math.min(t,1-t);
+ x.strokeStyle='#2a3654';x.beginPath();x.moveTo(20,210);x.lineTo(880,210);x.stroke();x.lineWidth=2.5;const grd=x.createLinearGradient(0,0,900,0);grd.addColorStop(0,'#7c5cff');grd.addColorStop(1,'#22d3ee');x.strokeStyle=grd;x.beginPath();
+ for(let i=0;i<=1800;i++){let t=i/1800,v=t;for(let r=0;r<k;r++)v=g(v);const X=20+t*860,Y=210-v*190;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.lineWidth=1;
+ $('#skT').innerHTML=`linear pieces = ${2**k} · deep net: ${2*k} ReLUs in ${k} layers · one hidden layer needs ≥ ${2**k-1} ReLUs`}
+/* priors svg */
+function prior(m){const s=$('#prSvg');let h='';const n=8,o=6,X=i=>90+i*100,Xo=i=>190+i*100;const hues=['#7c5cff','#22d3ee','#f472b6'];let cnt=0;
+ for(let i=0;i<o;i++)for(let j=0;j<n;j++){const local=j>=i&&j<i+3;if(m>0&&!local)continue;cnt++;const col=m===2?hues[j-i]:`hsl(${(i*8+j)*37%360},70%,60%)`;
+  h+=`<line x1="${X(j)}" y1="40" x2="${Xo(i)}" y2="190" stroke="${col}" stroke-width="${m===2?3:1.6}" opacity=".85"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1s" repeatCount="indefinite"/></line>`}
+ for(let j=0;j<n;j++)h+=`<circle cx="${X(j)}" cy="40" r="13" fill="#1b2540" stroke="#22d3ee"/><text x="${X(j)}" y="45" text-anchor="middle" fill="#e6ebf5" font-size="12">x${j+1}</text>`;
+ for(let i=0;i<o;i++)h+=`<circle cx="${Xo(i)}" cy="190" r="13" fill="#1b2540" stroke="#7c5cff"/><text x="${Xo(i)}" y="195" text-anchor="middle" fill="#e6ebf5" font-size="12">y${i+1}</text>`;
+ s.innerHTML=h;const p=[cnt+o,cnt+o,3+1][m];$('#prT').textContent=p+' parameters';
+ $('#prD').innerHTML=['Every output sees every input: 8×6 weights + 6 biases = 54. Each colour is an independent parameter.','Each output sees only 3 neighbours: 6×3 + 6 = 24 parameters — still one set of weights per position.','All positions share the same 3 weights (3 colours) and one bias: 4 parameters, whatever the length of the signal. This is a 1-D convolution.'][m]}
+/* conv animator */
+const CVIN={edge:(i,j)=>j<3?0:9,cross:(i,j)=>(i===3||j===3)?9:0,diag:(i,j)=>i===j||i===j+1?9:0,rand:()=>Math.floor(Math.random()*10)};
+let cvState={},cvTimer=null;
+function cvSetup(){const f=CVIN[$('#cvIn').value],I=Array.from({length:7},(_,i)=>Array.from({length:7},(_,j)=>f(i,j)));const K=KER[$('#cvK').value],s=+$('#cvS').value,p=+$('#cvP').value;
+ const O=xcorr2(I,K,s,p);cvState={I,K,s,p,O,idx:-1};$('#cvShape').textContent=`${O.length}×${O[0].length}`;cvDraw();}
+function cvDraw(){const{I,K,s,p,O,idx}=cvState,N=7+2*p,cs=324/N;const P=Array.from({length:N},(_,i)=>Array.from({length:N},(_,j)=>{const a=i-p,b=j-p;return a>=0&&a<7&&b>=0&&b<7?I[a][b]:0}));
+ const A=$('#cvA'),x=A.getContext('2d');drawMat(A,P,{cell:cs,num:1,lo:0,hi:12,gap:2});if(p){x.strokeStyle='#ffffff30';x.setLineDash([4,4]);x.strokeRect(cs,cs,7*cs-2,7*cs-2);x.setLineDash([])}
+ drawMat($('#cvB'),K,{cell:44,num:1,div:1,dec:2,gap:2});const oh=O.length,ow=O[0].length,oc=324/Math.max(oh,ow);
+ const shown=O.map((r,i)=>r.map((v,j)=>i*ow+j<=idx?v:NaN));const C=$('#cvC'),y=C.getContext('2d');y.clearRect(0,0,324,324);const mx=Math.max(1,...O.flat().map(Math.abs));
+ shown.forEach((r,i)=>r.forEach((v,j)=>{y.fillStyle=isNaN(v)?'#151d2e':heat(v,-mx,mx,1);y.fillRect(j*oc,i*oc,oc-2,oc-2);if(!isNaN(v)){y.fillStyle='#fff';y.font=`${Math.floor(oc*.3)}px JetBrains Mono`;y.textAlign='center';y.textBaseline='middle';y.fillText(+v.toFixed(1),j*oc+oc/2,i*oc+oc/2)}}));
+ if(idx>=0){const i=Math.floor(idx/ow),j=idx%ow;x.strokeStyle='#facc15';x.lineWidth=3;x.strokeRect(j*s*cs,i*s*cs,3*cs-2,3*cs-2);y.strokeStyle='#facc15';y.lineWidth=3;y.strokeRect(j*oc,i*oc,oc-2,oc-2);
+  const terms=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++)if(K[u][v])terms.push(`${P[i*s+u][j*s+v]}·${K[u][v]<0?'('+(+K[u][v].toFixed(2))+')':+K[u][v].toFixed(2)}`);$('#cvEq').textContent=`S(${i},${j}) = ${terms.join(' + ')} = ${+O[i][j].toFixed(2)}`}
+ else $('#cvEq').textContent='Press ▶ or Step. Yellow square = receptive field of the current output unit.'}
+function cvStep(){const n=cvState.O.length*cvState.O[0].length;cvState.idx=(cvState.idx+1)%n;cvDraw();if(cvState.idx===n-1&&cvTimer){clearInterval(cvTimer);cvTimer=null;$('#cvPlay').textContent='▶ Play'}}
+/* output size */
+function osCalc(){const n=+$('#osN').value,k=+$('#osK').value,p=+$('#osP').value,s=+$('#osS').value,d=+$('#osD').value;const e=d*(k-1)+1,o=Math.floor((n+2*p-e)/s)+1;
+ $('#osO').textContent='n_out = '+(o>0?o:'invalid');$('#osX').textContent=`effective kernel ${e}; ⌊(${n}+${2*p}−${e})/${s}⌋+1 = ${o}`+((n+2*p-e)%s?' (the last pixels are skipped: not divisible)':'')}
+/* pooling */
+let plM;function plNew(){plM=Array.from({length:8},()=>Array.from({length:8},()=>Math.floor(Math.random()*10)));drawMat($('#plA'),plM,{cell:36,num:1,lo:0,hi:9,gap:2});$('#plB').getContext('2d').clearRect(0,0,144,144)}
+function plGo(){const avg=$('#plM').value==='average';const O=Array.from({length:4},()=>Array(4).fill(NaN));let t=0;const A=$('#plA'),x=A.getContext('2d'),B=$('#plB'),y=B.getContext('2d');y.clearRect(0,0,144,144);
+ const iv=setInterval(()=>{if(t>=16){clearInterval(iv);drawMat(A,plM,{cell:36,num:1,lo:0,hi:9,gap:2});return}const i=Math.floor(t/4),j=t%4,w=[plM[2*i][2*j],plM[2*i][2*j+1],plM[2*i+1][2*j],plM[2*i+1][2*j+1]];
+  O[i][j]=avg?w.reduce((a,b)=>a+b)/4:Math.max(...w);drawMat(A,plM,{cell:36,num:1,lo:0,hi:9,gap:2});x.strokeStyle='#facc15';x.lineWidth=3;x.strokeRect(2*j*36,2*i*36,70,70);
+  if(!avg){const m=Math.max(...w);[[0,0],[0,1],[1,0],[1,1]].some(([a,b])=>{if(plM[2*i+a][2*j+b]===m){x.strokeStyle='#34d399';x.strokeRect((2*j+b)*36+3,(2*i+a)*36+3,28,28);return true}})}
+  y.clearRect(0,0,144,144);O.forEach((r,a)=>r.forEach((v,b)=>{if(!isNaN(v)){y.fillStyle=heat(v,0,9);y.fillRect(b*36,a*36,34,34);y.fillStyle='#fff';y.font='13px JetBrains Mono';y.textAlign='center';y.textBaseline='middle';y.fillText(+v.toFixed(2),b*36+17,a*36+17)}}));t++},380)}
+/* receptive field */
+let RF=[];function rfAdd(k,s,d,t){RF.push({k,s,d,t:t||'conv'});rfDraw()}function rfReset(){RF=[];rfDraw()}
+function rfDraw(){let r=1,j=1;const rows=[['input','–','–','–',1,1]];const rs=[1];RF.forEach(L=>{r=r+L.d*(L.k-1)*j;j=j*L.s;rs.push(r);rows.push([L.t==='pool'?`maxpool ${L.k}`:`conv ${L.k}×${L.k}`,L.k,L.s,L.d,j,r])});
+ $('#rfT').innerHTML='<tr><th>layer</th><th>k</th><th>stride</th><th>dilation</th><th>jump j</th><th>receptive field r</th></tr>'+rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+ const c=$('#rfC'),x=c.getContext('2d');x.clearRect(0,0,900,120);const N=64,w=860/N;for(let i=0;i<N;i++){x.fillStyle='#1b2540';x.fillRect(20+i*w,90,w-1,20)}
+ rs.forEach((v,l)=>{const a=Math.max(0,32-Math.floor(v/2)),b=Math.min(N,a+v);x.fillStyle=`hsla(${190+l*25},80%,60%,.85)`;x.fillRect(20+a*w,80-l*(70/Math.max(1,rs.length)),(b-a)*w,6)});
+ x.fillStyle='#9aa7c0';x.font='12px Inter';x.fillText('64 input pixels — bars: receptive field of the central unit at each depth',20,118)}
+/* playground */
+let P,prevPool=null;const PK=[['vertical |',KER.sobx],['horizontal —',KER.soby],['diagonal ╲',[[2,1,0],[1,0,-1],[0,-1,-2]]],['diagonal ╱',[[0,1,2],[-1,0,1],[-2,-1,0]]]];
+function pdUpdate(M){const out=$('#pdOut');if(!out.dataset.init){out.innerHTML=PK.map((k,i)=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="small mono" style="width:92px">${k[0]}</div><canvas id="pf${i}" width="112" height="112" class="px"></canvas><canvas id="pr${i}" width="112" height="112" class="px"></canvas><canvas id="pp${i}" width="112" height="112" class="px"></canvas><span class="small mut" id="pz${i}"></span></div>`).join('')+'<div class="small mut" style="margin-left:102px">conv (blue −, red +) · ReLU · max-pool 14×14</div>';out.dataset.init=1}
+ const pools=[];PK.forEach(([n,K],i)=>{const S=xcorr2(M,K,1,1),R=relu(S),Q=maxpool(R);pools.push(Q);drawMat($('#pf'+i),S,{cell:4,div:1});drawMat($('#pr'+i),R,{cell:4,lo:0,hi:4});drawMat($('#pp'+i),Q,{cell:8,lo:0,hi:4});
+  const z=R.flat().filter(v=>v===0).length/784;$('#pz'+i).textContent=`${Math.round(z*100)}% zeros`});
+ if(prevPool){let d=0,n=0;pools.forEach((Q,i)=>Q.forEach((r,a)=>r.forEach((v,b)=>{d+=(v-prevPool[i][a][b])**2;n+=v*v})));$('#pdS').textContent=`pooled maps changed by ${(100*Math.sqrt(d/(n||1))).toFixed(0)}% since last action`}prevPool=pools}
+/* builder */
+const BPRE=[`input 28 28 1\nconv 3 5 same\npool 2\nconv 3 5 same\npool 2\nflatten\ndense 10`,`input 112 112 3\nconv 3 8 same\npool 2\nconv 3 16 same\npool 2\nflatten\ndense 2`,`input 32 32 1\nconv 5 6 valid\npool 2\nconv 5 16 valid\npool 2\nflatten\ndense 120\ndense 84\ndense 10`,`input 32 32 3\nflatten\ndense 1000\ndense 10`];
+function bset(i){$('#bTxt').value=BPRE[i];bcalc()}
+function bcalc(){let H,W,C,flat=null,tot=0,rows=[];try{$('#bTxt').value.trim().split('\n').forEach(line=>{const t=line.trim().split(/\s+/),o=t[0];if(!o)return;
+ if(o==='input'){[H,W,C]=t.slice(1).map(Number);rows.push([line,`${H}×${W}×${C}`,0])}
+ else if(o==='conv'){const k=+t[1],f=+t[2],same=t[3]!=='valid',s=+(t[4]||1),p=same?Math.floor((k-1)/2):0;const pr=(k*k*C+1)*f;H=Math.floor((H+2*p-k)/s)+1;W=Math.floor((W+2*p-k)/s)+1;C=f;tot+=pr;rows.push([line,`${H}×${W}×${C}`,pr])}
+ else if(o==='pool'){const k=+t[1],s=+(t[2]||k);H=Math.floor((H-k)/s)+1;W=Math.floor((W-k)/s)+1;rows.push([line,`${H}×${W}×${C}`,0])}
+ else if(o==='gap'){flat=C;rows.push([line,`${C}`,0])}
+ else if(o==='flatten'){flat=H*W*C;rows.push([line,fmt(flat),0])}
+ else if(o==='dense'){const n=+t[1];if(flat===null)flat=H*W*C;const pr=(flat+1)*n;tot+=pr;flat=n;rows.push([line,`${n}`,pr])}
+ else throw 'unknown layer: '+o});
+ $('#bTab').innerHTML='<tr><th>layer</th><th>output</th><th>params</th></tr>'+rows.map(r=>`<tr><td class="mono">${r[0]}</td><td class="mono">${r[1]}</td><td class="mono">${fmt(r[2])}</td></tr>`).join('')+`<tr><td><b>TOTAL</b></td><td></td><td class="big" style="font-size:22px">${fmt(tot)}</td></tr>`}catch(e){$('#bTab').innerHTML=`<tr><td style="color:#f87171">${e}</td></tr>`}}
+/* architecture svg */
+function arch(){const L=[['input',28,1,'28×28×1'],['conv+ReLU',28,16,'28×28×16'],['maxpool',14,16,'14×14×16'],['conv+ReLU',14,32,'14×14×32'],['maxpool',7,32,'7×7×32'],['conv+ReLU',7,64,'7×7×64'],['GAP',1,64,'64'],['dense',1,10,'10 classes']];let x=40,h='';
+ L.forEach(([n,s,c,t],i)=>{const hh=20+s*5,w=8+c*1.1,y=125-hh/2,dx=12,col=`hsl(${250-i*22},75%,60%)`;
+  h+=`<g style="animation:fade .6s ${i*.15}s both"><polygon points="${x},${y} ${x+w},${y} ${x+w+dx},${y-dx} ${x+dx},${y-dx}" fill="${col}" opacity=".55"/><polygon points="${x+w},${y} ${x+w+dx},${y-dx} ${x+w+dx},${y+hh-dx} ${x+w},${y+hh}" fill="${col}" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" opacity=".8" rx="2"/>
+  <text x="${x+w/2}" y="${Math.max(y+hh+20,150+(i%2)*0)}" fill="#e6ebf5" font-size="12" text-anchor="middle">${n}</text><text x="${x+w/2}" y="${y+hh+35}" fill="#9aa7c0" font-size="11" text-anchor="middle" font-family="monospace">${t}</text></g>`;
+  if(i<L.length-1)h+=`<line x1="${x+w+dx+4}" y1="125" x2="${x+w+dx+30}" y2="125" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 4"><animate attributeName="stroke-dashoffset" from="18" to="0" dur=".8s" repeatCount="indefinite"/></line>`;x+=w+dx+52});$('#archSvg').innerHTML=h}
+/* lifecycle */
+const LF=[['Plan','Define the task and success metric; check feasibility; trade-off accuracy vs latency; set up code & repo structure.'],['Data','Collect and label; write labelling guidelines (ground truth); build the preprocessing pipeline; validate data quality.'],['Features','Classical ML: hand-engineer features (slow, expert-heavy). Deep learning: let the network learn them — this stage shrinks to choosing the input representation and augmentation.'],['Explore','Start simple; overfit a small batch to get a baseline; reproduce a state-of-the-art model as a second baseline; try many isolated ideas quickly.'],['Refine','Tune hyperparameters, increase capacity; error analysis (bias vs variance); targeted data collection, hard-negative mining.'],['Test','Evaluate on the test distribution; understand train/test distribution shift; revisit the metric; write tests for the data pipeline and inference.'],['Maintain','Monitor drift; retrain periodically; document and hand over the system to new owners.']];
+function life(){const s=$('#lfSvg');let h='<defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#22d3ee"/></marker><marker id="lb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#f472b6"/></marker></defs>';
+ const pt=i=>{const a=-Math.PI/2+i*2*Math.PI/7;return[230+160*Math.cos(a),210+160*Math.sin(a)]};
+ for(let i=0;i<7;i++){const[a,b]=pt(i),[c,d]=pt((i+1)%7);h+=`<path d="M${a+(c-a)*.2},${b+(d-b)*.2} L${a+(c-a)*.8},${b+(d-b)*.8}" stroke="#22d3ee" stroke-width="2" marker-end="url(#la)"/>`}
+ [[3,1],[4,1],[3,0],[5,4]].forEach(([i,j])=>{const[a,b]=pt(i),[c,d]=pt(j);h+=`<path d="M${a},${b} Q230,210 ${c},${d}" fill="none" stroke="#f472b6" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#lb)" opacity=".7"/>`});
+ LF.forEach(([n],i)=>{const[a,b]=pt(i);h+=`<g style="cursor:pointer" onclick="lfShow(${i})"><circle id="lfc${i}" cx="${a}" cy="${b}" r="36" fill="#1b2540" stroke="#7c5cff" stroke-width="2"/><text x="${a}" y="${b-4}" fill="#e6ebf5" font-size="13" text-anchor="middle" font-weight="700">${n}</text><text x="${a}" y="${b+13}" fill="#9aa7c0" font-size="11" text-anchor="middle">${i+1}</text></g>`});
+ h+='<circle id="lfDot" r="9" fill="#facc15" opacity="0"><animate attributeName="r" values="7;11;7" dur="1s" repeatCount="indefinite"/></circle>';s.innerHTML=h;lfShow(0);
+ $('#lfGo').onclick=()=>{const path=[0,1,2,3,1,2,3,4,1,4,5,4,5,6,0];let t=0;const d=$('#lfDot');d.setAttribute('opacity',1);const iv=setInterval(()=>{if(t>=path.length){clearInterval(iv);d.setAttribute('opacity',0);return}const[a,b]=pt(path[t]);d.setAttribute('cx',a);d.setAttribute('cy',b-40);lfShow(path[t]);t++},900)}
+ window.lfPt=pt}
+function lfShow(i){LF.forEach((_,j)=>{const c=$('#lfc'+j);c&&c.setAttribute('fill',j===i?'#7c5cff55':'#1b2540')});$('#lfInfo').innerHTML=`<span class="badge">STAGE ${i+1}</span><h3 style="margin:6px 0">${LF[i][0]}</h3><p class="small">${LF[i][1]}</p><p class="small mut">Pink dashed arrows = typical jumps back (e.g. error analysis sends you back to data collection).</p>`}
+/* toeplitz */
+function toep(){const n=+$('#tn').value,k=+$('#tk').value,s=+$('#ts').value,T=$('#tT').checked;const no=Math.floor((n-k)/s)+1;const cols=['#7c5cff','#22d3ee','#f472b6','#facc15'];
+ let R=T?n:no,C=T?no:n;let h=`<div class="mat" style="grid-template-columns:repeat(${C},30px)">`;for(let i=0;i<R;i++)for(let j=0;j<C;j++){const [r,c]=T?[j,i]:[i,j];const u=c-r*s;h+=u>=0&&u<k?`<div style="background:${cols[u]};color:#06121a;font-weight:700">w${u}</div>`:'<div style="color:#3a4c78">0</div>'}
+ $('#tM').innerHTML=h+'</div>';$('#tI').innerHTML=`${T?'Cᵀ':'C'} is ${R}×${C}: ${R*C} entries, only ${no*k} non-zero, and only <b>${k}</b> distinct parameters (a dense layer would have ${no*n}).`}
+const Q1=[
+{q:'A dense layer maps a 64×64×3 image to 500 neurons. How many parameters (with biases)?',o:['6 144 500','6 144 000','12 288 500','1 500'],a:0,e:'\\(64\\cdot64\\cdot3=12288\\) inputs; \\(12288\\cdot500+500=6\\,144\\,500\\).'},
+{q:'Conv layer: input 32×32×16, 32 filters 3×3, padding same. Parameters?',o:['4 640','4 608','9 248','147 488'],a:0,e:'\\((3\\cdot3\\cdot16+1)\\cdot32=145\\cdot32=4640\\). Independent of the 32×32 size.'},
+{q:'Output width for n=13, k=3, p=0, s=2?',o:['6','5','7','11'],a:0,e:'\\(\\lfloor(13-3)/2\\rfloor+1=6\\).'},
+{q:'Which property follows directly from weight sharing?',o:['Translation equivariance','Rotation invariance','Scale invariance','Permutation invariance'],a:0,e:'Same weights at every position ⇒ shifting the input shifts the output. CNNs are not rotation- or scale-invariant by construction.'},
+{q:'Why is ReLU placed between two convolutions?',o:['Without it, two linear convolutions collapse into one convolution','To reduce parameters','To make the layer equivariant','To pad the input'],a:0,e:'Convolution is associative: \\((x*w_1)*w_2=x*(w_1*w_2)\\).'},
+{q:'Max-pool 2×2/2 backward pass: the upstream gradient goes…',o:['entirely to the arg-max input of each window','equally to all four inputs','to the minimum','nowhere — pooling has no gradient'],a:0,e:'The max is locally the identity on the winner and constant on the others.'},
+{q:'Receptive field of conv3 → conv3 → conv3 (stride 1)?',o:['7','9','6','27'],a:0,e:'\\(1+2+2+2=7\\).'},
+{q:'A one-hidden-layer ReLU net with m units on \\(\\mathbb R\\) has at most how many linear pieces?',o:['m+1','2^m','m^2','unbounded'],a:0,e:'Each unit contributes at most one breakpoint. Depth, by folding, multiplies the pieces.'},
+{q:'Training error 1%, validation error 15%. Best next step?',o:['More data / regularisation / augmentation','A bigger model','Train longer','Lower the learning rate only'],a:0,e:'Large train–val gap = high variance (overfitting).'},
+{q:'In the matrix view y = Cx of a convolution, the gradient w.r.t. the input is…',o:['\\(C^\\top\\,\\partial L/\\partial y\\)','\\(C\\,\\partial L/\\partial y\\)','\\(C^{-1}\\partial L/\\partial y\\)','zero'],a:0,e:'Linear map ⇒ input gradient is the transpose applied to the output gradient; \\(C^\\top\\) is a (full) convolution with the flipped kernel.'}];
+function pageInit(){initKG('kg1',KG1);['dH','dW','dC','dh','dk'].forEach(i=>$('#'+i).oninput=dcalc);dcalc();$('#sk').oninput=saw;saw();prior(2);
+ ['cvIn','cvK','cvS','cvP'].forEach(i=>$('#'+i).onchange=cvSetup);cvSetup();$('#cvStep').onclick=cvStep;$('#cvPlay').onclick=()=>{if(cvTimer){clearInterval(cvTimer);cvTimer=null;$('#cvPlay').textContent='▶ Play'}else{if(cvState.idx>=cvState.O.length*cvState.O[0].length-1)cvState.idx=-1;cvTimer=setInterval(cvStep,650);$('#cvPlay').textContent='❚❚ Pause'}};
+ ['osN','osK','osP','osS','osD'].forEach(i=>$('#'+i).oninput=osCalc);osCalc();plNew();$('#plR').onclick=plNew;$('#plGo').onclick=plGo;
+ RF=[{k:3,s:1,d:1,t:'conv'},{k:3,s:1,d:1,t:'conv'},{k:2,s:2,d:1,t:'pool'},{k:3,s:1,d:1,t:'conv'}];rfDraw();
+ P=digitPad($('#pad'),pdUpdate);P.preset(sevenDigit);$('#bTxt').oninput=bcalc;bset(0);arch();life();['tn','tk','ts','tT'].forEach(i=>$('#'+i).oninput=toep);toep();initQuiz($('#quiz1'),Q1)}
+const ACRONYMS=[
+['AI','Artificial Intelligence','The field this course belongs to; deep learning is one approach to it.'],
+['Adam','ADAptive Moment estimation','Gradient optimiser that keeps running averages of the gradient and its square; used in the Lab to train the networks.'],
+['BLAS','Basic Linear Algebra Subprograms','Standard, heavily optimised matrix and vector routines; im2col turns convolution into a BLAS matrix product.'],
+['CIFAR','Canadian Institute For Advanced Research','Funder of the CIFAR-10 dataset: 60 000 colour images of 32×32×3 pixels in 10 classes.'],
+['CNN','Convolutional Neural Network','A network that uses convolution in at least one layer; the subject of this lecture.'],
+['CPU','Central Processing Unit','The computer’s main processor; the Lab falls back to it when no graphics card is available.'],
+['CUDA','Compute Unified Device Architecture','NVIDIA’s platform for general computing on graphics cards; PyTorch uses it via the device string “cuda”.'],
+['cuBLAS','CUDA Basic Linear Algebra Subprograms','NVIDIA’s BLAS library for graphics cards.'],
+['cuDNN','CUDA Deep Neural Network library','NVIDIA’s library of fast convolution, pooling and activation kernels (including Winograd and FFT algorithms).'],
+['DL','Deep Learning','Learning a hierarchy of representations end-to-end with many-layer networks.'],
+['FFT','Fast Fourier Transform','\\(O(n\\log n)\\) algorithm for the discrete Fourier transform; makes large-kernel convolutions fast.'],
+['FLOP','FLoating-point OPeration','Unit of computational cost (FLOPs = number of floating-point operations).'],
+['GAP','Global Average Pooling','Averages each feature map to one number; replaces the large flatten → dense layer at the end of modern CNNs.'],
+['GB','GigaByte','\\(10^9\\) bytes; used to express the memory of dense-layer weights.'],
+['GEMM','GEneral Matrix-Matrix multiplication','The BLAS routine \\(C\\leftarrow\\alpha AB+\\beta C\\) that im2col-based convolution relies on.'],
+['GPU','Graphics Processing Unit','Massively parallel processor used to train neural networks (e.g. the T4 on Google Colab).'],
+['HOG','Histogram of Oriented Gradients','Classical hand-engineered image descriptor, replaced by learned features in deep learning.'],
+['ipynb','IPython NoteBook','File extension of Jupyter / Google Colab notebooks; the Lab can be downloaded in this format.'],
+['MAC','Multiply-ACcumulate operation','One multiplication plus one addition \\(a\\leftarrow a+x\\cdot w\\); MACs count the compute of a layer.'],
+['MB','MegaByte','\\(10^6\\) bytes.'],
+['MFCC','Mel-Frequency Cepstral Coefficients','Classical hand-engineered audio feature.'],
+['ML','Machine Learning','Algorithms that learn from data; a project runs as an iterative loop.'],
+['MLP','Multi-Layer Perceptron','A network of fully-connected (dense) layers; the baseline that CNNs beat on images.'],
+['MNIST','Modified National Institute of Standards and Technology (database)','70 000 handwritten digits, 28×28 grey-scale; used in the Lab.'],
+['NCHW','N (batch) × Channels × Height × Width','Tensor memory layout used by default in PyTorch.'],
+['NHWC','N (batch) × Height × Width × Channels','Tensor memory layout used by TensorFlow and preferred by Tensor Cores.'],
+['ReLU','Rectified Linear Unit','Activation \\(f(x)=\\max(0,x)\\); cheap, non-saturating, produces sparse activations.'],
+['RF','Receptive Field','The region of the input that influences one unit: \\(r_l=r_{l-1}+d_l(k_l-1)j_{l-1}\\).'],
+['RGB','Red, Green, Blue','The three colour channels of an image (\\(C_{in}=3\\)).'],
+['SGD','Stochastic Gradient Descent','Gradient descent on random mini-batches of training examples.'],
+['SIFT','Scale-Invariant Feature Transform','Classical hand-engineered keypoint descriptor.']];
+</script></body></html>
